@@ -1,5 +1,3 @@
-Demo account details: email: tejassonawanework@gmail.com   password: 123456
-
 
 # SpendWise – MERN Expense Tracker
 
