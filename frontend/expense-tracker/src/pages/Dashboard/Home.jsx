@@ -1,22 +1,23 @@
-import React, { useEffect, useState } from 'react'
-import DashboardLayout from '../../components/layouts/DashboardLayout'
-import { useUserAuth } from '../../hooks/useUserAuth'
-import { useNavigate } from 'react-router-dom'
-import axiosInstance from '../../utils/axiosInstance'
-import { API_PATH } from '../../utils/apiPath'
-import InfoCard from '../../components/Cards/InfoCard'
-import { LuHandCoins, LuWalletMinimal } from 'react-icons/lu'
-import { IoMdCard } from "react-icons/io"
-import RecentTransactions from '../../components/Dashboard/RecentTransactions.jsx'
-import { addIndianThousandSeparator } from '../../utils/helper.js'
-import FinanceOverview from '../../components/Dashboard/FinanceOverview.jsx'
-import ExpenseTransaction from '../../components/Dashboard/ExpenseTransaction.jsx'
-import Last30DaysExpenses from '../../components/Dashboard/Last30DaysExpenses.jsx'
-import RecentIncomeWithChart from '../../components/Dashboard/RecentIncomeWithChart.jsx'
-import RecentIncome from '../../components/Dashboard/RecentIncome.jsx'
+import React, { useEffect, useState } from "react";
+import DashboardLayout from "../../components/layouts/DashboardLayout";
+import { useUserAuth } from "../../hooks/useUserAuth";
+import { useNavigate } from "react-router-dom";
+import axiosInstance from "../../utils/axiosInstance";
+import { API_PATH } from "../../utils/apiPath";
+import InfoCard from "../../components/Cards/InfoCard";
+import { LuHandCoins, LuWalletMinimal } from "react-icons/lu";
+import { IoMdCard } from "react-icons/io";
+import RecentTransactions from "../../components/Dashboard/RecentTransactions.jsx";
+import { addIndianThousandSeparator } from "../../utils/helper.js";
+import FinanceOverview from "../../components/Dashboard/FinanceOverview.jsx";
+import ExpenseTransaction from "../../components/Dashboard/ExpenseTransaction.jsx";
+import Last30DaysExpenses from "../../components/Dashboard/Last30DaysExpenses.jsx";
+import RecentIncomeWithChart from "../../components/Dashboard/RecentIncomeWithChart.jsx";
+import RecentIncome from "../../components/Dashboard/RecentIncome.jsx";
+import toast from "react-hot-toast"
 
 const Home = () => {
-  useUserAuth()
+  useUserAuth();
 
   const navigate = useNavigate();
 
@@ -29,30 +30,33 @@ const Home = () => {
     setLoading(true);
 
     try {
-      const response = await axiosInstance.get(`${API_PATH.DASHBOARD.GET_DATA}`)
+      const response = await axiosInstance.get(
+        `${API_PATH.DASHBOARD.GET_DATA}`
+      );
 
       if (response.data) {
-        setDashboardData(response.data)
+        setDashboardData(response.data);
       }
     } catch (error) {
-      console.log("something went wrong. Please try again ", error)
+      toast.error("Failed to load dashboard data");
+      console.log("something went wrong", error);
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   useEffect(() => {
     fetchDashboardData();
 
-    return () => { };
-  }, [])
+    return () => {};
+  }, []);
 
-  console.log('Home component - dashboardData:', dashboardData); // Debug log
+  console.log("Home component - dashboardData:", dashboardData); // Debug log
 
   return (
     <DashboardLayout activeMenu="Dashboard">
-      <div className='my-5 mx-auto'>
-        <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
+      <div className="my-5 mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <InfoCard
             icon={<IoMdCard />}
             label="Total Balance"
@@ -68,12 +72,14 @@ const Home = () => {
           <InfoCard
             icon={<LuHandCoins />}
             label="Total Expense"
-            value={addIndianThousandSeparator(dashboardData?.totalExpenses || 0)}
+            value={addIndianThousandSeparator(
+              dashboardData?.totalExpenses || 0
+            )}
             color="bg-red-500"
           />
         </div>
 
-        <div className='grid grid-cols-1 md:grid-cols-2 gap-6 mt-6'>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
           <RecentTransactions
             transactions={dashboardData?.recentTransactions}
             onSeeMore={() => navigate("/expense")}
@@ -87,7 +93,9 @@ const Home = () => {
 
           <ExpenseTransaction
             transactions={dashboardData?.last30DaysExpenses?.transaction || []}
-            onSeeMore={() => { navigate("/expense") }}
+            onSeeMore={() => {
+              navigate("/expense");
+            }}
           />
 
           <Last30DaysExpenses
@@ -95,7 +103,9 @@ const Home = () => {
           />
 
           <RecentIncomeWithChart
-            data={dashboardData?.last60DaysIncome?.transaction?.slice(0, 4) || []}
+            data={
+              dashboardData?.last60DaysIncome?.transaction?.slice(0, 4) || []
+            }
             totalIncome={dashboardData?.totalIncome}
           />
 
@@ -103,11 +113,10 @@ const Home = () => {
             transactions={dashboardData?.last60DaysIncome?.transaction || []}
             onSeeMore={() => navigate("/income")}
           />
-
         </div>
       </div>
     </DashboardLayout>
-  )
-}
+  );
+};
 
-export default Home
+export default Home;

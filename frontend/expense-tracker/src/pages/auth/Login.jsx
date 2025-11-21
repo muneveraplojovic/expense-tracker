@@ -6,6 +6,7 @@ import { validEmail } from '../../utils/helper';
 import axiosInstance from "../../utils/axiosInstance.js"
 import { API_PATH } from '../../utils/apiPath.js';
 import { UserContext } from '../../context/userContext.jsx';
+import toast from "react-hot-toast";
 
 const Login = () => {
 
@@ -22,12 +23,12 @@ const Login = () => {
     e.preventDefault();
 
     if (!validEmail(email)) {
-      setError("Please enter a valid email address");
+      toast.error("Please enter a valid email address");
       return;
     }
 
     if (!password) {
-      setError("Please enter a password ");
+      toast.error("Please enter a password ");
       return;
     }
 
@@ -45,12 +46,14 @@ const Login = () => {
         localStorage.setItem("token", token);
         updateUser(user);
         navigate("/dashboard");
+        toast.success("Login successful!");
+
       }
     } catch (error) {
       if (error.response && error.response.data.message) {
-        setError(error.response.data.message);
+        toast.error(error.response.data.message);
       } else {
-        setError(`${error.message}, please try again later`)
+        toast.error(`${error.message}, please try again later`)
       }
     }
   }

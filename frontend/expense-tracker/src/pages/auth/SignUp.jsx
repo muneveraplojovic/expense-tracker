@@ -8,7 +8,7 @@ import axiosInstance from '../../utils/axiosInstance';
 import { API_PATH } from '../../utils/apiPath';
 import { UserContext } from '../../context/userContext';
 import uploadImage from '../../utils/uploadImage';
-
+import toast from "react-hot-toast";
 
 const SignUp = () => {
 
@@ -19,41 +19,37 @@ const SignUp = () => {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
 
-  const [error, setError] = useState(null)
-
   const { updateUser } = useContext(UserContext)
 
   const handleSignUp = async (e) => {
     e.preventDefault()
 
-    let profileImageUrl = ""
-
+    // Validation
     if (!fullName) {
-      setError("Enter your full name")
-      return
+      toast.error("Please enter your full name");
+      return;
     }
+
     if (!validEmail(email)) {
-      setError("enter valid emailId")
-      return
+      toast.error("Please enter a valid email");
+      return;
     }
 
     if (!password) {
-      setError("enter password")
-      return
+      toast.error("Please enter a password");
+      return;
     }
 
-    setError("")
-
-    // SignUp API call
+    let profileImageUrl = "";
 
     try {
-
       // upload image if present
       if (profilePic) {
-        const imgUploadRes = await uploadImage(profilePic)
+        const imgUploadRes = await uploadImage(profilePic);
         profileImageUrl = imgUploadRes.imageUrl || "";
       }
 
+      // Backend API call
       const response = await axiosInstance.post(API_PATH.AUTH.REGISTER, {
         fullName,
         email,
@@ -65,23 +61,23 @@ const SignUp = () => {
 
       if (token) {
         localStorage.setItem("token", token);
-        updateUser(user)
+        updateUser(user);
+
+        toast.success("Account created successfully!");
         navigate("/dashboard");
       }
+
     } catch (error) {
       if (error.response && error.response.data.message) {
-        setError(error.response.data.message)
+        toast.error(error.response.data.message);
       } else {
-        setError(error.message)
+        toast.error("Something went wrong, try again later.");
       }
     }
   }
 
   return (
     <AuthLayout>
-
-
-
       <div className='lg:w-[100%] h-auto md:h-full mt-10 md:mt-0 flex flex-col justify-center'>
         <h3 className='text-xl font-semibold text-black'>
           Create New Account
@@ -122,8 +118,6 @@ const SignUp = () => {
             </div>
           </div>
 
-          {error && <p className='text-red-500 text-xs pb-2.5'>{error}</p>}
-
           <button type='submit' className='btn-primary cursor-pointer'>
             SIGN UP
           </button>
@@ -135,7 +129,6 @@ const SignUp = () => {
 
         </form>
       </div>
-
     </AuthLayout>
   )
 }
