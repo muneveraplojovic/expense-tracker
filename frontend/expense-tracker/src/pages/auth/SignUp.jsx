@@ -8,10 +8,9 @@ import axiosInstance from '../../utils/axiosInstance';
 import { API_PATH } from '../../utils/apiPath';
 import { UserContext } from '../../context/userContext';
 import uploadImage from '../../utils/uploadImage';
-
+import toast from "react-hot-toast";
 
 const SignUp = () => {
-
   const navigate = useNavigate();
 
   const [profilePic, setProfilePic] = useState("")
@@ -19,30 +18,28 @@ const SignUp = () => {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
 
-  const [error, setError] = useState(null)
-
-  const { updateUser } = useContext(UserContext)
+  const { updateUser } = useContext(UserContext);
 
   const handleSignUp = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
 
     let profileImageUrl = ""
 
     if (!fullName) {
-      setError("Enter your full name")
+      toast.error("Enter your full name")
       return
     }
     if (!validEmail(email)) {
-      setError("enter valid emailId")
+      toast.error("enter valid emailId")
       return
     }
 
     if (!password) {
-      setError("enter password")
+      toast.error("enter password")
       return
     }
 
-    setError("")
+    toast.error("")
 
     // SignUp API call
 
@@ -70,18 +67,15 @@ const SignUp = () => {
       }
     } catch (error) {
       if (error.response && error.response.data.message) {
-        setError(error.response.data.message)
+        toast.error(error.response.data.message)
       } else {
-        setError(error.message)
+        toast.error(error.message)
       }
     }
-  }
+  };
 
   return (
     <AuthLayout>
-
-
-
       <div className='lg:w-[100%] h-auto md:h-full mt-10 md:mt-0 flex flex-col justify-center'>
         <h3 className='text-xl font-semibold text-black'>
           Create New Account
@@ -90,26 +84,25 @@ const SignUp = () => {
           Join us today by entering your details below.
         </p>
 
-        <form onSubmit={handleSignUp}>
+          <form onSubmit={handleSignUp}>
+            <ProfilePhotoSelector image={profilePic} setImage={setProfilePic} />
 
-          <ProfilePhotoSelector image={profilePic} setImage={setProfilePic} />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Input
+                type="text"
+                value={fullName}
+                onChange={({ target }) => setFullName(target.value)}
+                label="Full name"
+                placeholder="Tejas Sonawane"
+              />
 
-          <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-            <Input
-              type="text"
-              value={fullName}
-              onChange={({ target }) => setFullName(target.value)}
-              label="Full name"
-              placeholder="Tejas Sonawane"
-            />
-
-            <Input
-              type="text"
-              value={email}
-              onChange={({ target }) => setEmail(target.value)}
-              label="Email Address"
-              placeholder='tejassonawanework@gmail.com'
-            />
+              <Input
+                type="text"
+                value={email}
+                onChange={({ target }) => setEmail(target.value)}
+                label="Email Address"
+                placeholder="tejassonawanework@gmail.com"
+              />
 
             <div className='col-span-2'>
               <Input
@@ -122,11 +115,9 @@ const SignUp = () => {
             </div>
           </div>
 
-          {error && <p className='text-red-500 text-xs pb-2.5'>{error}</p>}
-
-          <button type='submit' className='btn-primary cursor-pointer'>
-            SIGN UP
-          </button>
+            <button type="submit" className="btn-primary cursor-pointer">
+              SIGN UP
+            </button>
 
           <p className='text-[13px] text-slate-800 mt-3'>
             Already have an account?
@@ -135,7 +126,6 @@ const SignUp = () => {
 
         </form>
       </div>
-
     </AuthLayout>
   )
 }
