@@ -26,20 +26,20 @@ const SignUp = () => {
     let profileImageUrl = ""
 
     if (!fullName) {
-      setError("Enter your full name")
+      toast.error("Enter your full name")
       return
     }
     if (!validEmail(email)) {
-      setError("enter valid emailId")
+      toast.error("enter valid emailId")
       return
     }
 
     if (!password) {
-      setError("enter password")
+      toast.error("enter password")
       return
     }
 
-    setError("")
+    toast.error("")
 
     // SignUp API call
 
@@ -67,9 +67,9 @@ const SignUp = () => {
       }
     } catch (error) {
       if (error.response && error.response.data.message) {
-        setError(error.response.data.message)
+        toast.error(error.response.data.message)
       } else {
-        setError(error.message)
+        toast.error(error.message)
       }
     }
   };
