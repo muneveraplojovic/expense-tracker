@@ -1,5 +1,9 @@
+<<<<<<< Updated upstream
 import React from 'react'
 
+=======
+import React from "react";
+>>>>>>> Stashed changes
 import {
   BrowserRouter as Router,
   Routes,
@@ -12,6 +16,7 @@ import SignUp from "../src/pages/auth/SignUp";
 import Home from "../src/pages/Dashboard/Home";
 import Income from "../src/pages/Dashboard/Income";
 import Expense from "../src/pages/Dashboard/Expense";
+<<<<<<< Updated upstream
 import UserProvider from './context/userContext';
 import {Toaster} from "react-hot-toast"
 
@@ -42,10 +47,48 @@ const App = () => {
     </UserProvider>
   )
 }
+=======
+import UserProvider from "./context/userContext";
+import { DarkModeProvider } from "./context/DarkModeContext"; // NOVO!
+import { Toaster } from "react-hot-toast";
+
+const App = () => {
+  return (
+    <DarkModeProvider> {/* NOVO - Wrappuj sve */}
+      <UserProvider>
+        <div className="text-xl font-medium" style={{ color: 'var(--text-primary)' }}>
+          <Router>
+            <Routes>
+              <Route path="/" element={<Root />} />
+              <Route path="/login" exact element={<Login />} />
+              <Route path="/signUp" exact element={<SignUp />} />
+              <Route path="/dashboard" exact element={<Home />} />
+              <Route path="/income" exact element={<Income />} />
+              <Route path="/expense" exact element={<Expense />} />
+            </Routes>
+            <Toaster
+              position="bottom-right"
+              reverseOrder={false}
+              toastOptions={{
+                style: {
+                  fontSize: "14px",
+                  borderRadius: "10px",
+                  background: "white",
+                  color: "black",
+                },
+              }}
+            />
+          </Router>
+        </div>
+      </UserProvider>
+    </DarkModeProvider>
+  );
+};
+>>>>>>> Stashed changes
 
 const Root = () => {
-  // check if token exist in localstorage
   const isAuthenticated = !!localStorage.getItem("token");
+<<<<<<< Updated upstream
 
   // redirect to dashboard if login otherwise to login
   return isAuthenticated ? <Navigate to="/dashboard" /> : <Navigate to="/login" />
@@ -65,3 +108,13 @@ export default App
 
 // Route
 // Defines a URL path and which component should render when that path is visited.
+=======
+  return isAuthenticated ? (
+    <Navigate to="/dashboard" />
+  ) : (
+    <Navigate to="/login" />
+  );
+};
+
+export default App;
+>>>>>>> Stashed changes

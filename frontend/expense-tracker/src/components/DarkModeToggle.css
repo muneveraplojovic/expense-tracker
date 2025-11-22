@@ -1,0 +1,59 @@
+.dark-mode-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px var(--shadow-sm);
+}
+
+.dark-mode-toggle:hover {
+  background-color: var(--bg-input);
+  transform: scale(1.05);
+  box-shadow: 0 4px 8px var(--shadow-md);
+}
+
+.dark-mode-toggle:active {
+  transform: scale(0.95);
+}
+
+.icon-container {
+  position: relative;
+  width: 24px;
+  height: 24px;
+}
+
+.icon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sun-icon {
+  color: #fbbf24;
+}
+
+.moon-icon {
+  color: var(--text-secondary);
+}
+
+/* Inactive state */
+.icon:not(.active) {
+  transform: rotate(90deg) scale(0);
+  opacity: 0;
+}
+
+/* Active state */
+.icon.active {
+  transform: rotate(0deg) scale(1);
+  opacity: 1;
+}
