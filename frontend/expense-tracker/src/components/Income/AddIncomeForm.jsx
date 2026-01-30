@@ -1,102 +1,143 @@
-import React, { useState } from 'react'
-import { LuChevronDown } from "react-icons/lu"; 
-import Input from '../inputs/Input'
+import React, { useState, useEffect } from "react";
+import { LuChevronDown } from "react-icons/lu";
+import Input from "../inputs/Input";
 
-// OVO JE PROMENA: Koristimo direktne linkove ka Apple slikama umesto teksta
 const INCOME_CATEGORIES = [
-    { value: "Salary", label: "Salary", icon: "https://em-content.zobj.net/source/apple/391/money-bag_1f4b0.png" },
-    { value: "Freelance", label: "Freelance", icon: "https://em-content.zobj.net/source/apple/391/laptop_1f4bb.png" },
-    { value: "Investments", label: "Investments", icon: "https://em-content.zobj.net/source/apple/391/chart-increasing_1f4c8.png" },
-    { value: "Gift", label: "Gift", icon: "https://em-content.zobj.net/source/apple/391/wrapped-gift_1f381.png" },
-    { value: "Other", label: "Other", icon: "https://em-content.zobj.net/source/apple/391/dollar-banknote_1f4b5.png" },
-]
+  {
+    value: "Salary",
+    label: "Salary",
+    icon: "https://em-content.zobj.net/source/apple/391/money-bag_1f4b0.png",
+  },
+  {
+    value: "Freelance",
+    label: "Freelance",
+    icon: "https://em-content.zobj.net/source/apple/391/laptop_1f4bb.png",
+  },
+  {
+    value: "Investments",
+    label: "Investments",
+    icon: "https://em-content.zobj.net/source/apple/391/chart-increasing_1f4c8.png",
+  },
+  {
+    value: "Gift",
+    label: "Gift",
+    icon: "https://em-content.zobj.net/source/apple/391/wrapped-gift_1f381.png",
+  },
+  {
+    value: "Other",
+    label: "Other",
+    icon: "https://em-content.zobj.net/source/apple/391/dollar-banknote_1f4b5.png",
+  },
+];
 
-const AddIncomeForm = ({ onAddIncome }) => {
+const AddIncomeForm = ({ onAddIncome, existingIncome }) => {
+  const [income, setIncome] = useState({
+    source: "",
+    amount: "",
+    date: "",
+    icon: "",
+  });
 
-    const [income, setIncome] = useState({
-        source: "",
-        amount: "",
-        date: "",
-        icon: "",
-    })
+  const [isOpen, setIsOpen] = useState(false);
 
-    const [isOpen, setIsOpen] = useState(false);
+  // NOVO: Ako postoje podaci za editovanje (existingIncome), popuni formu njima
+  useEffect(() => {
+    if (existingIncome) {
+      setIncome({
+        source: existingIncome.source,
+        amount: existingIncome.amount,
+        date: existingIncome.date ? existingIncome.date.split("T")[0] : "", // Formatiranje datuma
+        icon: existingIncome.icon,
+      });
+    }
+  }, [existingIncome]);
 
-    const handleChange = (key, value) => setIncome({ ...income, [key]: value })
+  const handleChange = (key, value) => setIncome({ ...income, [key]: value });
 
-    const handleCategorySelect = (category) => {
-        setIncome({ 
-            ...income, 
-            source: category.value, 
-            icon: category.icon 
-        });
-        setIsOpen(false);
-    };
+  const handleCategorySelect = (category) => {
+    setIncome({
+      ...income,
+      source: category.value,
+      icon: category.icon,
+    });
+    setIsOpen(false);
+  };
 
-    return (
-        <div>
-            <div className="flex flex-col gap-2 mb-4 relative">
-                <label className="text-sm text-slate-400">Income Source</label>
-                
-                <button 
-                    type="button"
-                    onClick={() => setIsOpen(!isOpen)}
-                    className="w-full text-sm text-left bg-transparent border-[1.5px] px-5 py-3 rounded mb-2 outline-none border-gray-300 dark:border-gray-700 dark:bg-slate-800 dark:text-white flex items-center justify-between"
-                >
-                    {income.source ? (
-                        <span className="flex items-center gap-2">
-                            <img src={income.icon} alt={income.source} className="w-5 h-5 object-contain" />
-                            {INCOME_CATEGORIES.find(c => c.value === income.source)?.label}
-                        </span>
-                    ) : (
-                        <span className="text-gray-400">Select Income Source</span>
-                    )}
-                    <LuChevronDown className={`transition-transform ${isOpen ? "rotate-180" : ""}`} />
-                </button>
+  return (
+    <div>
+      <div className="flex flex-col gap-2 mb-4 relative">
+        <label className="text-sm text-slate-400">Income Source</label>
 
-                {isOpen && (
-                    <div className="absolute top-[80px] left-0 w-full bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg z-10 max-h-60 overflow-y-auto">
-                        {INCOME_CATEGORIES.map((cat) => (
-                            <div 
-                                key={cat.value}
-                                onClick={() => handleCategorySelect(cat)}
-                                className="flex items-center gap-3 px-5 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
-                            >
-                                <img src={cat.icon} alt={cat.label} className="w-6 h-6 object-contain" />
-                                <span className="text-sm dark:text-white">{cat.label}</span>
-                            </div>
-                        ))}
-                    </div>
-                )}
-            </div>
+        <button
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          className="w-full text-sm text-left bg-transparent border-[1.5px] px-5 py-3 rounded mb-2 outline-none border-gray-300 dark:border-gray-700 dark:bg-slate-800 dark:text-white flex items-center justify-between"
+        >
+          {income.source ? (
+            <span className="flex items-center gap-2">
+              <img
+                src={income.icon}
+                alt={income.source}
+                className="w-5 h-5 object-contain"
+              />
+              {INCOME_CATEGORIES.find((c) => c.value === income.source)
+                ?.label || income.source}
+            </span>
+          ) : (
+            <span className="text-gray-400">Select Income Source</span>
+          )}
+          <LuChevronDown
+            className={`transition-transform ${isOpen ? "rotate-180" : ""}`}
+          />
+        </button>
 
-            <Input
-                value={income.amount}
-                onChange={({ target }) => handleChange("amount", target.value)}
-                label="Amount"
-                placeholder="2000"
-                type="number"
-            />
+        {isOpen && (
+          <div className="absolute top-[80px] left-0 w-full bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg z-10 max-h-60 overflow-y-auto">
+            {INCOME_CATEGORIES.map((cat) => (
+              <div
+                key={cat.value}
+                onClick={() => handleCategorySelect(cat)}
+                className="flex items-center gap-3 px-5 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
+              >
+                <img
+                  src={cat.icon}
+                  alt={cat.label}
+                  className="w-6 h-6 object-contain"
+                />
+                <span className="text-sm dark:text-white">{cat.label}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
-            <Input
-                value={income.date}
-                onChange={({ target }) => handleChange("date", target.value)}
-                label="Date"
-                placeholder=""
-                type="date"
-            />
+      <Input
+        value={income.amount}
+        onChange={({ target }) => handleChange("amount", target.value)}
+        label="Amount"
+        placeholder="2000"
+        type="number"
+      />
 
-            <div className="flex justify-end mt-6">
-                <button
-                    type='button'
-                    className='add-btn add-btn-fill'
-                    onClick={() => onAddIncome(income)}
-                >
-                    Add Income
-                </button>
-            </div>
-        </div>
-    )
-}
+      <Input
+        value={income.date}
+        onChange={({ target }) => handleChange("date", target.value)}
+        label="Date"
+        placeholder=""
+        type="date"
+      />
 
-export default AddIncomeForm
+      <div className="flex justify-end mt-6">
+        <button
+          type="button"
+          className="add-btn add-btn-fill"
+          onClick={() => onAddIncome(income)}
+        >
+          {existingIncome ? "Update Income" : "Add Income"}
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default AddIncomeForm;

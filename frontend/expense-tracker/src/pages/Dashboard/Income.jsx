@@ -1,131 +1,164 @@
-import React, { useEffect, useState } from 'react'
-import DashboardLayout from '../../components/layouts/DashboardLayout'
-import IncomeOverview from '../../components/Income/IncomeOverview'
-import axiosInstance from '../../utils/axiosInstance'
-import { API_PATH } from '../../utils/apiPath'
-import Modal from '../../components/Modal'
-import AddIncomeForm from '../../components/Income/AddIncomeForm'
-import toast from "react-hot-toast"
-import IncomeList from '../../components/Income/IncomeList'
-import DeleteAlert from '../../components/DeleteAlert'
-import axios from 'axios'
-import { useUserAuth } from '../../hooks/useUserAuth'
+import React, { useEffect, useState } from "react";
+import DashboardLayout from "../../components/layouts/DashboardLayout";
+import IncomeOverview from "../../components/Income/IncomeOverview";
+import axiosInstance from "../../utils/axiosInstance";
+import { API_PATH } from "../../utils/apiPath";
+import Modal from "../../components/Modal";
+import AddIncomeForm from "../../components/Income/AddIncomeForm";
+import toast from "react-hot-toast";
+import IncomeList from "../../components/Income/IncomeList";
+import DeleteAlert from "../../components/DeleteAlert";
+import { useUserAuth } from "../../hooks/useUserAuth";
 
 const Income = () => {
-  useUserAuth()
+  useUserAuth();
 
-  const [incomeData, setIncomeData] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [openDeleteAlert, setOpenDeleteAlert] = useState({ show: false, data: null })
-  const [openAddIncomeModal, setOpenAddIncomeModal] = useState(false)
+  const [incomeData, setIncomeData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [openDeleteAlert, setOpenDeleteAlert] = useState({
+    show: false,
+    data: null,
+  });
+  const [openAddIncomeModal, setOpenAddIncomeModal] = useState(false);
+
+  // NOVO: Stanje koje čuva podatak koji želimo da menjamo
+  const [selectedIncome, setSelectedIncome] = useState(null);
 
   // Get All Income Details
   const fetchIncomeDetails = async () => {
     if (loading) return;
-
-    setLoading(true)
-
+    setLoading(true);
     try {
-      const response = await axiosInstance.get(`${API_PATH.INCOME.GET_ALL_INCOME}`)
-
+      const response = await axiosInstance.get(
+        `${API_PATH.INCOME.GET_ALL_INCOME}`
+      );
       if (response.data) {
         setIncomeData(response.data);
       }
     } catch (error) {
-      console.error(error)
+      console.error(error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
-  // Handle Add Income
-  const handleAddIncome = async (income) => {
-    const { source, amount, date, icon } = income
+  // Handle Add OR Edit Income (Pametna funkcija)
+  const handleSaveIncome = async (income) => {
+    const { source, amount, date, icon } = income;
 
     // Validation
-    if (!source.trim()) {
-      toast.error("Source is required.")
-      return
-    }
-    if (!amount || isNaN(amount) || Number(amount) <= 0) {
-      toast.error("Amount should be a valid number greater than 0.");
-      return;
-    }
-    if (!date) {
-      toast.error("Date is required.")
-    }
+    if (!source.trim()) return toast.error("Source is required.");
+    if (!amount || isNaN(amount) || Number(amount) <= 0)
+      return toast.error("Amount must be valid.");
+    if (!date) return toast.error("Date is required.");
 
     try {
-      await axiosInstance.post(API_PATH.INCOME.ADD_INCOME, {
-        source,
-        amount,
-        date,
-        icon
-      })
+      if (selectedIncome) {
+        // --- LOGIKA ZA EDIT (UPDATE) ---
+        await axiosInstance.put(
+          API_PATH.INCOME.ADD_INCOME.replace("/add", "/edit") +
+            `/${selectedIncome._id}`,
+          {
+            source,
+            amount,
+            date,
+            icon,
+          }
+        );
+        toast.success("Income updated successfully! ✏️");
+      } else {
+        // --- LOGIKA ZA DODAVANJE (ADD) ---
+        await axiosInstance.post(API_PATH.INCOME.ADD_INCOME, {
+          source,
+          amount,
+          date,
+          icon,
+        });
+        toast.success("Income added successfully ✅");
+      }
 
-      setOpenAddIncomeModal(false)
-      toast.success("Income added successfully")
+      setOpenAddIncomeModal(false);
+      setSelectedIncome(null); // Resetujemo selektovani income
       fetchIncomeDetails();
     } catch (error) {
-      console.error("Error adding Income", error.response?.data?.message || error.message)
+      console.error(
+        "Error saving Income",
+        error.response?.data?.message || error.message
+      );
+      toast.error("Something went wrong");
     }
-  }
+  };
+
+  // NOVO: Funkcija za proveru 24h i otvaranje modala
+  const handleEditOpen = (incomeItem) => {
+    const createdAt = new Date(incomeItem.createdAt || incomeItem.date); // Ako nema createdAt, koristi date
+    const now = new Date();
+    const differenceInHours = (now - createdAt) / (1000 * 60 * 60);
+
+    if (differenceInHours > 24) {
+      toast.error(
+        "You cannot edit records created more than 24 hours ago! ⏳❌"
+      );
+      return;
+    }
+
+    setSelectedIncome(incomeItem);
+    setOpenAddIncomeModal(true);
+  };
 
   // Delete Income
   const deleteIncome = async (id) => {
     try {
-      await axiosInstance.delete(API_PATH.INCOME.DELETE_INCOME(id))
-
-      setOpenDeleteAlert({ show: false, data: null })
-      toast.success("income details deleted successfully")
+      await axiosInstance.delete(API_PATH.INCOME.DELETE_INCOME(id));
+      setOpenDeleteAlert({ show: false, data: null });
+      toast.success("Income details deleted successfully");
       fetchIncomeDetails();
     } catch (error) {
-      console.error("Error deleting income", error.response?.data?.message || error.message)
+      console.error("Error deleting income", error);
     }
-  }
+  };
 
-  // Handle Download Income Details
+  // Handle Download
   const handleDownloadIncomeDetails = async () => {
     try {
-      const response = await axiosInstance.get(API_PATH.INCOME.DOWNLOAD_INCOME, { responseType: "blob" })
-
-      // Create a URL for Blob
-      const url = window.URL.createObjectURL(new Blob([response.data]))
-      const link = document.createElement("a")
+      const response = await axiosInstance.get(
+        API_PATH.INCOME.DOWNLOAD_INCOME,
+        { responseType: "blob" }
+      );
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", "income_details.xlsx")
-      document.body.appendChild(link)
-      link.click()
-      link.parentNode.removeChild(link)
-      window.URL.revokeObjectURL(url)
+      link.setAttribute("download", "income_details.xlsx");
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode.removeChild(link);
+      window.URL.revokeObjectURL(url);
     } catch (error) {
-      console.error("Error downloading income details", error.message)
-      toast.error("failed to download income details")
+      toast.error("Failed to download details");
     }
-  }
+  };
 
   useEffect(() => {
-    fetchIncomeDetails()
-
-    return () => { }
-
-  }, [])
-
+    fetchIncomeDetails();
+    return () => {};
+  }, []);
 
   return (
     <DashboardLayout activeMenu="Income">
-      <div className='my-5 mx-auto'>
-        <div className='grid grid-cols-1 gap-6'>
+      <div className="my-5 mx-auto">
+        <div className="grid grid-cols-1 gap-6">
           <div className="flex flex-col gap-6">
             <IncomeOverview
               transactions={incomeData}
-              onAddIncome={() => setOpenAddIncomeModal(true)}
+              onAddIncome={() => {
+                setSelectedIncome(null); // Resetujemo ako dodajemo novi
+                setOpenAddIncomeModal(true);
+              }}
             />
             <IncomeList
               transactions={incomeData}
-              onDelete={(id) => {
-                setOpenDeleteAlert({ show: true, data: id })
-              }}
+              onDelete={(id) => setOpenDeleteAlert({ show: true, data: id })}
+              onEdit={handleEditOpen} // <--- PROSLEDJUJEMO NOVU FUNKCIJU
               onDownload={handleDownloadIncomeDetails}
             />
           </div>
@@ -133,10 +166,17 @@ const Income = () => {
 
         <Modal
           isOpen={openAddIncomeModal}
-          onClose={() => setOpenAddIncomeModal(false)}
-          title="Add Income"
+          onClose={() => {
+            setOpenAddIncomeModal(false);
+            setSelectedIncome(null);
+          }}
+          title={selectedIncome ? "Edit Income" : "Add Income"}
         >
-          <AddIncomeForm onAddIncome={handleAddIncome} />
+          {/* Prosledjujemo selectedIncome u formu */}
+          <AddIncomeForm
+            onAddIncome={handleSaveIncome}
+            existingIncome={selectedIncome}
+          />
         </Modal>
 
         <Modal
@@ -151,7 +191,7 @@ const Income = () => {
         </Modal>
       </div>
     </DashboardLayout>
-  )
-}
+  );
+};
 
-export default Income
+export default Income;
