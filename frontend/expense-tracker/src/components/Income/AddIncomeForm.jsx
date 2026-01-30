@@ -1,6 +1,15 @@
 import React, { useState } from 'react'
+import { LuChevronDown } from "react-icons/lu"; 
 import Input from '../inputs/Input'
-import EmojiPickerPopUp from '../EmojiPickerPopUp'
+
+// OVO JE PROMENA: Koristimo direktne linkove ka Apple slikama umesto teksta
+const INCOME_CATEGORIES = [
+    { value: "Salary", label: "Salary", icon: "https://em-content.zobj.net/source/apple/391/money-bag_1f4b0.png" },
+    { value: "Freelance", label: "Freelance", icon: "https://em-content.zobj.net/source/apple/391/laptop_1f4bb.png" },
+    { value: "Investments", label: "Investments", icon: "https://em-content.zobj.net/source/apple/391/chart-increasing_1f4c8.png" },
+    { value: "Gift", label: "Gift", icon: "https://em-content.zobj.net/source/apple/391/wrapped-gift_1f381.png" },
+    { value: "Other", label: "Other", icon: "https://em-content.zobj.net/source/apple/391/dollar-banknote_1f4b5.png" },
+]
 
 const AddIncomeForm = ({ onAddIncome }) => {
 
@@ -11,23 +20,55 @@ const AddIncomeForm = ({ onAddIncome }) => {
         icon: "",
     })
 
+    const [isOpen, setIsOpen] = useState(false);
+
     const handleChange = (key, value) => setIncome({ ...income, [key]: value })
+
+    const handleCategorySelect = (category) => {
+        setIncome({ 
+            ...income, 
+            source: category.value, 
+            icon: category.icon 
+        });
+        setIsOpen(false);
+    };
 
     return (
         <div>
+            <div className="flex flex-col gap-2 mb-4 relative">
+                <label className="text-sm text-slate-400">Income Source</label>
+                
+                <button 
+                    type="button"
+                    onClick={() => setIsOpen(!isOpen)}
+                    className="w-full text-sm text-left bg-transparent border-[1.5px] px-5 py-3 rounded mb-2 outline-none border-gray-300 dark:border-gray-700 dark:bg-slate-800 dark:text-white flex items-center justify-between"
+                >
+                    {income.source ? (
+                        <span className="flex items-center gap-2">
+                            <img src={income.icon} alt={income.source} className="w-5 h-5 object-contain" />
+                            {INCOME_CATEGORIES.find(c => c.value === income.source)?.label}
+                        </span>
+                    ) : (
+                        <span className="text-gray-400">Select Income Source</span>
+                    )}
+                    <LuChevronDown className={`transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                </button>
 
-            <EmojiPickerPopUp
-                icon={income.icon}
-                onSelect={(selectedIcon) => handleChange("icon", selectedIcon)}
-            />
-
-            <Input
-                value={income.source}
-                onChange={({ target }) => handleChange("source", target.value)}
-                label="Income Source"
-                placeholder="Freelance, Salary, Bonds, etc."
-                type="text"
-            />
+                {isOpen && (
+                    <div className="absolute top-[80px] left-0 w-full bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg z-10 max-h-60 overflow-y-auto">
+                        {INCOME_CATEGORIES.map((cat) => (
+                            <div 
+                                key={cat.value}
+                                onClick={() => handleCategorySelect(cat)}
+                                className="flex items-center gap-3 px-5 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
+                            >
+                                <img src={cat.icon} alt={cat.label} className="w-6 h-6 object-contain" />
+                                <span className="text-sm dark:text-white">{cat.label}</span>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
 
             <Input
                 value={income.amount}
