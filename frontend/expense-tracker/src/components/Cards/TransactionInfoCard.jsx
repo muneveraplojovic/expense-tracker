@@ -5,7 +5,8 @@ import {
   LuTrendingDown,
   LuTrendingUp,
   LuUtensils,
-} from "react-icons/lu"; // <-- DODAJ LuPencil
+} from "react-icons/lu";
+import { useCurrency } from "../../context/CurrencyContext"; // <--- 1. UVOZI CONTEXT
 
 const TransactionInfoCard = ({
   title,
@@ -17,7 +18,8 @@ const TransactionInfoCard = ({
   onDelete,
   onEdit,
 }) => {
-  // <-- DODAJ onEdit
+  // 2. IZVUCI FORMATER
+  const { formatAmount } = useCurrency();
 
   const getAmountStyles = () =>
     type === "income" ? "bg-green-50 text-green-500" : "bg-red-50 text-red-500";
@@ -51,7 +53,6 @@ const TransactionInfoCard = ({
         <div className="flex items-center gap-2">
           {!hideDeleteBtn && (
             <>
-              {/* DUGME ZA EDIT (OLOVKA) */}
               <button
                 className="text-gray-400 hover:text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                 onClick={onEdit}
@@ -59,7 +60,6 @@ const TransactionInfoCard = ({
                 <LuPencil size={18} />
               </button>
 
-              {/* DUGME ZA DELETE (KANTA) */}
               <button
                 className="text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                 onClick={onDelete}
@@ -72,7 +72,8 @@ const TransactionInfoCard = ({
             className={`flex items-center gap-2 px-3 py-1.5 rounded-md ${getAmountStyles()}`}
           >
             <h6 className="text-xs font-medium">
-              {type === "income" ? "+" : "-"} ₹ {amount}
+              {/* 3. KORISTI formatAmount UMESTO HARDCODED SIMBOLA */}
+              {type === "income" ? "+" : "-"} {formatAmount(amount)}
             </h6>
             {type === "income" ? <LuTrendingUp /> : <LuTrendingDown />}
           </div>

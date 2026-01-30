@@ -45,7 +45,8 @@ const CustomPieChart = ({ data, label, totalAmount, colors, showTextAnchor }) =>
               fontSize="24px"
               fontWeight="semi-bold"
             >
-              {totalAmount}
+              {/* SADA PRIKAZUJE SAMO ONO STO SMO POSLALI (RSD ili EUR) */}
+              {totalAmount} 
             </text>
           </>
         )}

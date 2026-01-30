@@ -38,17 +38,25 @@ const AddIncomeForm = ({ onAddIncome, existingIncome }) => {
     icon: "",
   });
 
+  const [inputCurrency, setInputCurrency] = useState("RSD");
   const [isOpen, setIsOpen] = useState(false);
 
-  // NOVO: Ako postoje podaci za editovanje (existingIncome), popuni formu njima
+  const RATES = { RSD: 1, EUR: 117.2, USD: 108.5 };
+  const CURRENCIES = [
+    { code: "RSD", flag: "🇷🇸" },
+    { code: "EUR", flag: "🇪🇺" },
+    { code: "USD", flag: "🇺🇸" },
+  ];
+
   useEffect(() => {
     if (existingIncome) {
       setIncome({
         source: existingIncome.source,
         amount: existingIncome.amount,
-        date: existingIncome.date ? existingIncome.date.split("T")[0] : "", // Formatiranje datuma
+        date: existingIncome.date ? existingIncome.date.split("T")[0] : "",
         icon: existingIncome.icon,
       });
+      setInputCurrency("RSD");
     }
   }, [existingIncome]);
 
@@ -63,11 +71,22 @@ const AddIncomeForm = ({ onAddIncome, existingIncome }) => {
     setIsOpen(false);
   };
 
+  const handleSubmit = () => {
+    const originalAmount = parseFloat(income.amount);
+    if (isNaN(originalAmount)) return;
+
+    const convertedAmount = originalAmount * RATES[inputCurrency];
+
+    onAddIncome({
+      ...income,
+      amount: convertedAmount,
+    });
+  };
+
   return (
     <div>
       <div className="flex flex-col gap-2 mb-4 relative">
         <label className="text-sm text-slate-400">Income Source</label>
-
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
@@ -111,13 +130,42 @@ const AddIncomeForm = ({ onAddIncome, existingIncome }) => {
         )}
       </div>
 
-      <Input
-        value={income.amount}
-        onChange={({ target }) => handleChange("amount", target.value)}
-        label="Amount"
-        placeholder="2000"
-        type="number"
-      />
+      {/* INPUT + TOGGLE ZA VALUTU */}
+      <div className="flex flex-col gap-2 mb-4">
+        <label className="text-sm text-slate-400">Amount & Currency</label>
+        <div className="flex gap-3 items-start">
+          <div className="flex-1">
+            <Input
+              value={income.amount}
+              onChange={({ target }) => handleChange("amount", target.value)}
+              placeholder={inputCurrency === "RSD" ? "2000" : "20"}
+              type="number"
+            />
+          </div>
+
+          {/* TOGGLE UI */}
+          <div className="flex bg-gray-100 rounded-lg p-1 h-[45px] items-center">
+            {CURRENCIES.map((curr) => (
+              <button
+                key={curr.code}
+                type="button"
+                onClick={() => setInputCurrency(curr.code)}
+                className={`
+                            px-3 py-1.5 text-xs font-bold rounded-md transition-all duration-200 h-full flex items-center gap-1
+                            ${
+                              inputCurrency === curr.code
+                                ? "bg-primary text-white shadow-md"
+                                : "text-gray-500 hover:bg-gray-200 hover:text-gray-700"
+                            }
+                        `}
+              >
+                <span>{curr.flag}</span>
+                {curr.code}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
 
       <Input
         value={income.date}
@@ -131,7 +179,7 @@ const AddIncomeForm = ({ onAddIncome, existingIncome }) => {
         <button
           type="button"
           className="add-btn add-btn-fill"
-          onClick={() => onAddIncome(income)}
+          onClick={handleSubmit}
         >
           {existingIncome ? "Update Income" : "Add Income"}
         </button>
