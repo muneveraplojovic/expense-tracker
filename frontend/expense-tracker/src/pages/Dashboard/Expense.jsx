@@ -9,6 +9,7 @@ import Modal from "../../components/Modal";
 import AddExpenseForm from "../../components/Expense/AddExpenseForm";
 import ExpenseList from "../../components/Expense/ExpenseList";
 import DeleteAlert from "../../components/DeleteAlert";
+import CurrencySelector from "../../components/Dashboard/CurrencySelector"; // <--- 1. UVOZI OVO
 
 const Expense = () => {
   useUserAuth();
@@ -164,6 +165,13 @@ const Expense = () => {
   return (
     <DashboardLayout activeMenu="Expense">
       <div className="my-5 mx-auto">
+        
+        {/* 2. DODAO SAM OVO ZAGLAVLJE SA SELEKTOROM */}
+        <div className="flex items-center justify-between mb-4">
+            <h2 className="text-2xl font-semibold text-gray-800">Expense</h2>
+            <CurrencySelector />
+        </div>
+
         {/* Vratio sam tvoj stari GRID raspored */}
         <div className="grid grid-cols-1 gap-6">
           <div className="flex flex-col gap-6">
