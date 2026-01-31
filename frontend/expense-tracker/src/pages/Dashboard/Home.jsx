@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATH } from "../../utils/apiPath";
 import InfoCard from "../../components/Cards/InfoCard";
-import { LuHandCoins, LuWalletMinimal } from "react-icons/lu";
+import { LuHandCoins, LuWalletMinimal, LuFileText } from "react-icons/lu";
 import { IoMdCard } from "react-icons/io";
 import RecentTransactions from "../../components/Dashboard/RecentTransactions.jsx";
 import { filterTransactions } from "../../utils/helper.js";
@@ -15,20 +15,19 @@ import Last30DaysExpenses from "../../components/Dashboard/Last30DaysExpenses.js
 import RecentIncomeWithChart from "../../components/Dashboard/RecentIncomeWithChart.jsx";
 import RecentIncome from "../../components/Dashboard/RecentIncome.jsx";
 import FilterTabs from "../../components/Dashboard/FilterTabs.jsx";
-import CurrencySelector from "../../components/Dashboard/CurrencySelector.jsx"; // <--- 1. UVOZ SELECTORA
-import { useCurrency } from "../../context/CurrencyContext.jsx"; // <--- 2. UVOZ CONTEXTA
+import CurrencySelector from "../../components/Dashboard/CurrencySelector.jsx";
+import { useCurrency } from "../../context/CurrencyContext.jsx";
+import FinancialReportModal from "../../components/Dashboard/FinancialReportModal.jsx";
+import toast from "react-hot-toast";
 
 const Home = () => {
   useUserAuth();
   const navigate = useNavigate();
-
-  // 3. IZVLACIMO FORMATER IZ CONTEXTA
   const { formatAmount } = useCurrency();
 
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(false);
-
-  // Default je 30 dana
+  const [showReport, setShowReport] = useState(false);
   const [expenseDays, setExpenseDays] = useState("30");
   const [incomeDays, setIncomeDays] = useState("30");
 
@@ -39,13 +38,35 @@ const Home = () => {
       const response = await axiosInstance.get(
         `${API_PATH.DASHBOARD.GET_DATA}`
       );
-      if (response.data) {
-        setDashboardData(response.data);
-      }
+      if (response.data) setDashboardData(response.data);
     } catch (error) {
       console.log("something went wrong", error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  // NOVA FUNKCIJA: Download kombinovanog reporta (Income + Expense)
+  const handleDownloadCombinedReport = async () => {
+    try {
+      // Pokušaj da downloaduješ ako imaš backend endpoint
+      const response = await axiosInstance.get(
+        `${API_PATH.DASHBOARD.GET_DATA}/download`,
+        { responseType: "blob" }
+      );
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "financial_report.xlsx");
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      toast.success("Report downloaded successfully!");
+    } catch (error) {
+      // Ako nema backend endpoint, možeš koristiti Income ili Expense download
+      toast.error("Download feature not available yet");
+      console.error("Download error:", error);
     }
   };
 
@@ -57,23 +78,28 @@ const Home = () => {
   return (
     <DashboardLayout activeMenu="Dashboard">
       <div className="my-5 mx-auto">
-        {/* ZAGLAVLJE: Naslov levo, Valuta desno */}
+        {/* ZAGLAVLJE */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-          {/* Opciono: Možeš dodati naslov ovde ako želiš */}
-          <div className="hidden md:block"></div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowReport(true)}
+              className="flex items-center gap-2 bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors shadow-sm font-medium text-sm"
+            >
+              <LuFileText className="text-primary text-lg" />
+              Generate Report
+            </button>
+          </div>
 
-          {/* TOGGLE ZA VALUTE (Desna strana) */}
           <div className="self-end">
             <CurrencySelector />
           </div>
         </div>
 
-        {/* Kartice na vrhu */}
+        {/* KARTICE */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <InfoCard
             icon={<IoMdCard />}
             label="Total Balance"
-            // 4. KORISTIMO formatAmount
             value={formatAmount(dashboardData?.totalBalance || 0)}
             color="bg-primary"
           />
@@ -92,20 +118,18 @@ const Home = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-          {/* Recent Transactions List */}
           <RecentTransactions
             transactions={dashboardData?.recentTransactions}
             onSeeMore={() => navigate("/expense")}
           />
 
-          {/* Finance Overview Donut Chart */}
           <FinanceOverview
             totalBalance={dashboardData?.totalBalance || 0}
             totalIncome={dashboardData?.totalIncome || 0}
             totalExpense={dashboardData?.totalExpenses || 0}
           />
 
-          {/* --- EXPENSE SECTION --- */}
+          {/* EXPENSE SECTION */}
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <h5 className="text-lg font-medium">Expense Stats</h5>
@@ -114,7 +138,6 @@ const Home = () => {
                 onTabChange={setExpenseDays}
               />
             </div>
-
             <Last30DaysExpenses
               data={filterTransactions(
                 dashboardData?.last30DaysExpenses?.transaction || [],
@@ -128,19 +151,16 @@ const Home = () => {
               transactions={
                 dashboardData?.last30DaysExpenses?.transaction || []
               }
-              onSeeMore={() => {
-                navigate("/expense");
-              }}
+              onSeeMore={() => navigate("/expense")}
             />
           </div>
 
-          {/* --- INCOME SECTION --- */}
+          {/* INCOME SECTION */}
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <h5 className="text-lg font-medium">Income Stats</h5>
               <FilterTabs activeTab={incomeDays} onTabChange={setIncomeDays} />
             </div>
-
             <RecentIncomeWithChart
               data={filterTransactions(
                 dashboardData?.last60DaysIncome?.transaction || [],
@@ -155,6 +175,15 @@ const Home = () => {
             onSeeMore={() => navigate("/income")}
           />
         </div>
+
+        {/* FINANCIAL REPORT MODAL SA DOWNLOAD */}
+        <FinancialReportModal
+          isOpen={showReport}
+          onClose={() => setShowReport(false)}
+          incomeData={dashboardData?.last60DaysIncome?.transaction || []}
+          expenseData={dashboardData?.last30DaysExpenses?.transaction || []}
+          onDownload={handleDownloadCombinedReport}
+        />
       </div>
     </DashboardLayout>
   );

@@ -6,7 +6,6 @@ import { validEmail } from "../../utils/helper";
 import axiosInstance from "../../utils/axiosInstance.js";
 import { API_PATH } from "../../utils/apiPath.js";
 import { UserContext } from "../../context/userContext.jsx";
-import DarkModeToggle from "../../components/DarkModeToggle";
 import toast from "react-hot-toast";
 
 const Login = () => {
@@ -59,12 +58,7 @@ const Login = () => {
 
   return (
     <>
-      {/* Dark mode toggle IZVAN AuthLayout-a */}
-      <div
-        style={{ position: "fixed", top: "20px", right: "20px", zIndex: 1000 }}
-      >
-        <DarkModeToggle />
-      </div>
+      
 
       <AuthLayout>
         <div className="lg:w-[70%] h-3/4 md:h-full flex flex-col justify-center">

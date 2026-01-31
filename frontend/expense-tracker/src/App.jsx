@@ -12,12 +12,10 @@ import Home from "../src/pages/Dashboard/Home";
 import Income from "../src/pages/Dashboard/Income";
 import Expense from "../src/pages/Dashboard/Expense";
 import UserProvider from "./context/userContext";
-import { DarkModeProvider } from "./context/DarkModeContext";
 import { Toaster } from "react-hot-toast";
 
 const App = () => {
   return (
-    <DarkModeProvider>
       <UserProvider>
         <div className="text-xl font-medium" style={{ color: 'var(--text-primary)' }}>
           <Router>
@@ -44,7 +42,6 @@ const App = () => {
           </Router>
         </div>
       </UserProvider>
-    </DarkModeProvider>
   );
 };
 

@@ -9,7 +9,10 @@ import Modal from "../../components/Modal";
 import AddExpenseForm from "../../components/Expense/AddExpenseForm";
 import ExpenseList from "../../components/Expense/ExpenseList";
 import DeleteAlert from "../../components/DeleteAlert";
-import CurrencySelector from "../../components/Dashboard/CurrencySelector"; // <--- 1. UVOZI OVO
+import CurrencySelector from "../../components/Dashboard/CurrencySelector";
+// NOVO: Import za ikonicu (sigurnu) i modal
+import { LuFileText } from "react-icons/lu";
+import FinancialReportModal from "../../components/Dashboard/FinancialReportModal";
 
 const Expense = () => {
   useUserAuth();
@@ -22,8 +25,11 @@ const Expense = () => {
   });
   const [openAddExpenseModal, setOpenAddExpenseModal] = useState(false);
 
-  // NOVO: Dodato stanje za editovanje
+  // Stanje za editovanje
   const [selectedExpense, setSelectedExpense] = useState(null);
+
+  // NOVO: Stanje za Report Modal
+  const [showReport, setShowReport] = useState(false);
 
   // Get All Expense Details
   const fetchExpenseDetails = async () => {
@@ -46,7 +52,7 @@ const Expense = () => {
     }
   };
 
-  // Handle Add OR Edit Expense (Ovo je tvoja stara funkcija, samo unapređena)
+  // Handle Add OR Edit Expense
   const handleSaveExpense = async (expense) => {
     const { category, amount, date, icon } = expense;
 
@@ -61,7 +67,7 @@ const Expense = () => {
     }
     if (!date) {
       toast.error("Date is required.");
-      return; // Dodao sam return da ne nastavi dalje
+      return;
     }
 
     try {
@@ -79,7 +85,7 @@ const Expense = () => {
         });
         toast.success("Expense updated successfully! ✏️");
       } else {
-        // --- LOGIKA ZA DODAVANJE (ADD) - Tvoj stari kod ---
+        // --- LOGIKA ZA DODAVANJE (ADD) ---
         await axiosInstance.post(API_PATH.EXPENSE.ADD_EXPENSE, {
           category,
           amount,
@@ -101,7 +107,7 @@ const Expense = () => {
     }
   };
 
-  // NOVO: Funkcija za proveru 24h
+  // Funkcija za proveru 24h
   const handleEditOpen = (expenseItem) => {
     const createdAt = new Date(expenseItem.createdAt || expenseItem.date);
     const now = new Date();
@@ -165,11 +171,18 @@ const Expense = () => {
   return (
     <DashboardLayout activeMenu="Expense">
       <div className="my-5 mx-auto">
-        
-        {/* 2. DODAO SAM OVO ZAGLAVLJE SA SELEKTOROM */}
+        {/* NOVO ZAGLAVLJE SA DUGMETOM REPORT */}
         <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
             <h2 className="text-2xl font-semibold text-gray-800">Expense</h2>
-            <CurrencySelector />
+            <button
+              onClick={() => setShowReport(true)}
+              className="ml-4 flex items-center gap-2 bg-white border border-gray-300 text-gray-700 px-3 py-1.5 rounded-lg hover:bg-gray-50 transition-colors shadow-sm font-medium text-sm"
+            >
+              <LuFileText className="text-primary" /> Report
+            </button>
+          </div>
+          <CurrencySelector />
         </div>
 
         {/* Vratio sam tvoj stari GRID raspored */}
@@ -187,7 +200,7 @@ const Expense = () => {
               onDelete={(id) => {
                 setOpenDeleteAlert({ show: true, data: id });
               }}
-              onEdit={handleEditOpen} // <--- PROSLEDJUJEMO NOVU FUNKCIJU
+              onEdit={handleEditOpen}
               onDownload={handleDownloadExpenseDetails}
             />
           </div>
@@ -217,6 +230,15 @@ const Expense = () => {
             onDelete={() => deleteExpense(openDeleteAlert.data)}
           />
         </Modal>
+
+        {/* 4. MODAL NA DNU (Dodato) */}
+        <FinancialReportModal
+          isOpen={showReport}
+          onClose={() => setShowReport(false)}
+          expenseData={expenseData}
+          incomeData={[]}
+          onDownload={handleDownloadExpenseDetails}
+        />
       </div>
     </DashboardLayout>
   );

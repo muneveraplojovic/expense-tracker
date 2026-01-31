@@ -90,7 +90,7 @@ const AddIncomeForm = ({ onAddIncome, existingIncome }) => {
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="w-full text-sm text-left bg-transparent border-[1.5px] px-5 py-3 rounded mb-2 outline-none border-gray-300 dark:border-gray-700 dark:bg-slate-800 dark:text-white flex items-center justify-between"
+          className="w-full text-sm text-left bg-transparent border border-gray-300 px-5 py-3 rounded mb-2 outline-none flex items-center justify-between hover:border-gray-400"
         >
           {income.source ? (
             <span className="flex items-center gap-2">
@@ -111,19 +111,19 @@ const AddIncomeForm = ({ onAddIncome, existingIncome }) => {
         </button>
 
         {isOpen && (
-          <div className="absolute top-[80px] left-0 w-full bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg z-10 max-h-60 overflow-y-auto">
+          <div className="absolute top-[80px] left-0 w-full bg-white border border-gray-200 rounded-md shadow-lg z-10 max-h-60 overflow-y-auto">
             {INCOME_CATEGORIES.map((cat) => (
               <div
                 key={cat.value}
                 onClick={() => handleCategorySelect(cat)}
-                className="flex items-center gap-3 px-5 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
+                className="flex items-center gap-3 px-5 py-3 cursor-pointer hover:bg-gray-100 transition-colors border-b border-gray-200 last:border-b-0"
               >
                 <img
                   src={cat.icon}
                   alt={cat.label}
                   className="w-6 h-6 object-contain"
                 />
-                <span className="text-sm dark:text-white">{cat.label}</span>
+                <span className="text-sm">{cat.label}</span>
               </div>
             ))}
           </div>
