@@ -1,167 +1,42 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
 @import "tailwindcss";
-/* ========== DODAJ OVO NA POČETAK FAJLA ========== */
-:root {
-  --bg-primary: #fcfbfc;
-  --bg-card: #ffffff;
-  --text-primary: #000000;
-  --text-secondary: #334155;
-  --border-color: #e2e8f0;
-}
-
-[data-theme="dark"] {
-  --bg-primary: #0f0f23;
-  --bg-card: #1a1a2e;
-  --text-primary: #ffffff;
-  --text-secondary: #e2e8f0;
-  --border-color: #2d3748;
-}
-
-body {
-  background-color: var(--bg-primary);
-  transition: background-color 0.3s ease;
-}
-/* ========== KRAJ DODAVANJA ========== */
-
-
 
 @theme {
-    --font-display: "Poppins", "sans-serif";
-    --breakpoint-3xl: 1920px;
-    --color-primary: #875cf5;
+  --font-display: "Poppins", "sans-serif";
+  --breakpoint-3xl: 1920px;
+  --color-primary: #875cf5;
 }
 
 @layer base {
-    html {
-        font-family: var(--font-display);
-    }
-    body {
-        background-color: #fcfbfc;
-        overflow-x: hidden;
-    }
+  html {
+    font-family: var(--font-display);
+  }
+  body {
+    background-color: #fcfbfc;
+    overflow-x: hidden;
+  }
 }
 
 .input-box {
-    @apply w-full flex justify-between gap-3 text-sm text-black bg-slate-100 rounded px-4 py-3 mb-4 mt-3 border border-slate-200 outline-none;
+  @apply w-full flex justify-between gap-3 text-sm text-black bg-slate-100 rounded px-4 py-3 mb-4 mt-3 border border-slate-200 outline-none;
 }
 
 .btn-primary {
-    @apply w-full text-sm font-medium text-white bg-violet-500 shadow-lg shadow-purple-600/5 p-[10px] rounded-md my-1 hover:bg-purple-600/15 hover:text-purple-600;
+  @apply w-full text-sm font-medium text-white bg-violet-500 shadow-lg shadow-purple-600/5 p-[10px] rounded-md my-1 hover:bg-purple-600/15 hover:text-purple-600;
 }
 
 .card {
-    @apply bg-white p-6 rounded-2xl shadow-md shadow-gray-100 border border-gray-200/50;
+  @apply bg-white p-6 rounded-2xl shadow-md shadow-gray-100 border border-gray-200/50;
 }
 
 .card-btn {
-    @apply flex items-center gap-3 text-[13px] font-medium text-gray-700 hover:text-purple-500 bg-gray-50 hover:bg-purple-50 px-4 py-1.5 rounded-lg border border-gray-200/50 cursor-pointer;
+  @apply flex items-center gap-3 text-[13px] font-medium text-gray-700 hover:text-purple-500 bg-gray-50 hover:bg-purple-50 px-4 py-1.5 rounded-lg border border-gray-200/50 cursor-pointer;
 }
 
 .add-btn {
-    @apply flex items-center gap-1.5 text-xs font-medium text-purple-600 whitespace-nowrap bg-purple-50 border border-purple-100 rounded-lg px-4 py-2 cursor-pointer;
+  @apply flex items-center gap-1.5 text-xs font-medium text-purple-600 whitespace-nowrap bg-purple-50 border border-purple-100 rounded-lg px-4 py-2 cursor-pointer;
 }
 
 .add-btn-fill {
-    @apply text-white bg-primary;
-}
-
-
-/* Dodaj ovo NA KRAJ tvog postojećeg index.css fajla */
-
-/* Dark mode za kartice */
-[data-theme="dark"] .card {
-    background-color: #1e293b !important;
-    border-color: #334155 !important;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5) !important;
-}
-
-/* Dark mode za card buttons */
-[data-theme="dark"] .card-btn {
-    background-color: #0f172a !important;
-    color: #e2e8f0 !important;
-    border-color: #334155 !important;
-}
-
-[data-theme="dark"] .text-gray-950 {
-    color: #ffffff !important; /* ⬅️ OVDE menjaš boju imena u dark mode */
-}
-
-/* Bela boja za SVG text elemente u dark mode */
-[data-theme="dark"] text {
-    fill: #ffffff !important;
-}
-
-[data-theme="dark"] .card-btn:hover {
-    background-color: #4d1d9541 !important;
-    color: #c084fc !important;
-}
-
-[data-theme="dark"] .hover\:bg-purple-100:hover {
-    background-color: rgba(100, 116, 139, 0.15) !important; /* ⬅️ OVDE menjaš hover za dark mode */
-}
-
-/* Dark mode za add buttons */
-[data-theme="dark"] .add-btn {
-    background-color: rgba(139, 92, 246, 0.15) !important;
-    color: #c084fc !important;
-    border-color: rgba(139, 92, 246, 0.3) !important;
-}
-
-[data-theme="dark"] .add-btn-fill {
-    background-color: #8b5cf6 !important;
-    color: white !important;
-}
-
-/* Dark mode za input polja */
-[data-theme="dark"] .input-box {
-    background-color: #1e293b !important;
-    color: white !important;
-    border-color: #334155 !important;
-}
-
-/* Dark mode za body i text */
-[data-theme="dark"] body {
-    background-color: #0f172a !important;
-    color: #e2e8f0 !important;
-}
-
-/* Dark mode za sve tekstove */
-[data-theme="dark"] .text-black {
-    color: white !important;
-}
-
-[data-theme="dark"] .text-gray-700,
-[data-theme="dark"] .text-gray-600,
-[data-theme="dark"] .text-gray-500 {
-    color: #e2e8f0 !important;
-}
-
-[data-theme="dark"] .text-slate-600 {
-    color: #cbd5e1 !important;
-}
-
-/* Dark mode za pozadine */
-[data-theme="dark"] .bg-white {
-    background-color: #1e293b !important;
-}
-
-[data-theme="dark"] .bg-gray-50 {
-    background-color: #0f172a !important;
-}
-
-[data-theme="dark"] .bg-slate-100 {
-    background-color: #1e293b !important;
-}
-
-/* Dark mode za border-e */
-[data-theme="dark"] .border-gray-200,
-[data-theme="dark"] .border-slate-200 {
-    border-color: #334155 !important;
-}
-
-
-/* Bela boja za SVG text u dark mode */
-[data-theme="dark"] text {
-    fill: #ffffff !important;
+  @apply text-white bg-primary;
 }

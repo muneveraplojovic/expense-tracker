@@ -115,3 +115,45 @@ export const filterTransactions = (transactions, range) => {
     return moment(item.date).isSameOrAfter(dateLimit);
   });
 };
+
+// ... tvoje postojeće funkcije (filterTransactions, prepareChartData itd.) ...
+
+// NOVO: Funkcija za generisanje statistike izveštaja
+export const generateReportStats = (incomeTransactions = [], expenseTransactions = []) => {
+    const totalIncome = incomeTransactions.reduce((acc, curr) => acc + Number(curr.amount), 0);
+    const totalExpense = expenseTransactions.reduce((acc, curr) => acc + Number(curr.amount), 0);
+    const balance = totalIncome - totalExpense;
+    
+    // Pronađi kategoriju sa najviše troškova
+    const expenseCategories = expenseTransactions.reduce((acc, curr) => {
+        acc[curr.category] = (acc[curr.category] || 0) + Number(curr.amount);
+        return acc;
+    }, {});
+    
+    const topExpenseCategory = Object.keys(expenseCategories).reduce((a, b) => 
+        expenseCategories[a] > expenseCategories[b] ? a : b, "N/A"
+    );
+
+    // Pronađi glavni izvor prihoda
+    const incomeSources = incomeTransactions.reduce((acc, curr) => {
+        acc[curr.source] = (acc[curr.source] || 0) + Number(curr.amount);
+        return acc;
+    }, {});
+
+    const topIncomeSource = Object.keys(incomeSources).reduce((a, b) => 
+        incomeSources[a] > incomeSources[b] ? a : b, "N/A"
+    );
+
+    // Broj transakcija
+    const transactionCount = incomeTransactions.length + expenseTransactions.length;
+
+    return {
+        totalIncome,
+        totalExpense,
+        balance,
+        topExpenseCategory,
+        topIncomeSource,
+        transactionCount,
+        savingsRate: totalIncome > 0 ? ((balance / totalIncome) * 100).toFixed(1) : 0
+    };
+};
