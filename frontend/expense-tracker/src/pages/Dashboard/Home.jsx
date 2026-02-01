@@ -46,10 +46,8 @@ const Home = () => {
     }
   };
 
-  // NOVA FUNKCIJA: Download kombinovanog reporta (Income + Expense)
   const handleDownloadCombinedReport = async () => {
     try {
-      // Pokušaj da downloaduješ ako imaš backend endpoint
       const response = await axiosInstance.get(
         `${API_PATH.DASHBOARD.GET_DATA}/download`,
         { responseType: "blob" }
@@ -64,9 +62,7 @@ const Home = () => {
       window.URL.revokeObjectURL(url);
       toast.success("Report downloaded successfully!");
     } catch (error) {
-      // Ako nema backend endpoint, možeš koristiti Income ili Expense download
       toast.error("Download feature not available yet");
-      console.error("Download error:", error);
     }
   };
 
@@ -75,10 +71,28 @@ const Home = () => {
     return () => {};
   }, []);
 
+  const filteredExpenseData = filterTransactions(
+    dashboardData?.last30DaysExpenses?.transaction || [],
+    expenseDays
+  );
+
+  const filteredIncomeData = filterTransactions(
+    dashboardData?.last60DaysIncome?.transaction || [],
+    incomeDays
+  );
+
+  // --- OVO JE KLJUČNO: KORISTIMO SLIKE UMESTO EMOJI TEKSTA ---
+  // img src vodi direktno na Apple verziju ikonice
+  const EmptyState = ({ message, imgUrl }) => (
+    <div className="flex flex-col items-center justify-center py-10 px-4 bg-white border border-dashed border-gray-200 rounded-xl text-center">
+      <img src={imgUrl} alt="icon" className="w-12 h-12 mb-3 opacity-80" />
+      <p className="text-sm font-medium text-gray-500">{message}</p>
+    </div>
+  );
+
   return (
     <DashboardLayout activeMenu="Dashboard">
       <div className="my-5 mx-auto">
-        {/* ZAGLAVLJE */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-2">
             <button
@@ -89,13 +103,11 @@ const Home = () => {
               Generate Report
             </button>
           </div>
-
           <div className="self-end">
             <CurrencySelector />
           </div>
         </div>
 
-        {/* KARTICE */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <InfoCard
             icon={<IoMdCard />}
@@ -118,10 +130,20 @@ const Home = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-          <RecentTransactions
-            transactions={dashboardData?.recentTransactions}
-            onSeeMore={() => navigate("/expense")}
-          />
+          {dashboardData?.recentTransactions?.length > 0 ? (
+            <RecentTransactions
+              transactions={dashboardData?.recentTransactions}
+              onSeeMore={() => navigate("/expense")}
+            />
+          ) : (
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+              <h5 className="text-lg font-medium mb-4">Recent Transactions</h5>
+              <EmptyState
+                message="No recent activity found"
+                imgUrl="https://em-content.zobj.net/source/apple/391/sleeping-face_1f634.png" // Apple ZZZ Face
+              />
+            </div>
+          )}
 
           <FinanceOverview
             totalBalance={dashboardData?.totalBalance || 0}
@@ -129,7 +151,6 @@ const Home = () => {
             totalExpense={dashboardData?.totalExpenses || 0}
           />
 
-          {/* EXPENSE SECTION */}
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <h5 className="text-lg font-medium">Expense Stats</h5>
@@ -138,45 +159,69 @@ const Home = () => {
                 onTabChange={setExpenseDays}
               />
             </div>
-            <Last30DaysExpenses
-              data={filterTransactions(
-                dashboardData?.last30DaysExpenses?.transaction || [],
-                expenseDays
-              )}
-            />
+            {filteredExpenseData.length > 0 ? (
+              <Last30DaysExpenses data={filteredExpenseData} />
+            ) : (
+              <EmptyState
+                message="No expense data for this period"
+                imgUrl="https://em-content.zobj.net/source/apple/391/chart-decreasing_1f4c9.png" // Apple Chart
+              />
+            )}
           </div>
 
           <div className="mt-8 md:mt-0">
-            <ExpenseTransaction
-              transactions={
-                dashboardData?.last30DaysExpenses?.transaction || []
-              }
-              onSeeMore={() => navigate("/expense")}
-            />
+            {dashboardData?.last30DaysExpenses?.transaction?.length > 0 ? (
+              <ExpenseTransaction
+                transactions={
+                  dashboardData?.last30DaysExpenses?.transaction || []
+                }
+                onSeeMore={() => navigate("/expense")}
+              />
+            ) : (
+              <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-full">
+                <h5 className="text-lg font-medium mb-4">Latest Expenses</h5>
+                <EmptyState
+                  message="No expenses recorded yet"
+                  imgUrl="https://em-content.zobj.net/source/apple/391/money-with-wings_1f4b8.png" // Apple Money Wings
+                />
+              </div>
+            )}
           </div>
 
-          {/* INCOME SECTION */}
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <h5 className="text-lg font-medium">Income Stats</h5>
               <FilterTabs activeTab={incomeDays} onTabChange={setIncomeDays} />
             </div>
-            <RecentIncomeWithChart
-              data={filterTransactions(
-                dashboardData?.last60DaysIncome?.transaction || [],
-                incomeDays
-              ).slice(0, 4)}
-              totalIncome={dashboardData?.totalIncome}
-            />
+            {filteredIncomeData.length > 0 ? (
+              <RecentIncomeWithChart
+                data={filteredIncomeData.slice(0, 4)}
+                totalIncome={dashboardData?.totalIncome}
+              />
+            ) : (
+              <EmptyState
+                message="No income data for this period"
+                imgUrl="https://em-content.zobj.net/source/apple/391/chart-increasing_1f4c8.png" // Apple Chart Up
+              />
+            )}
           </div>
 
-          <RecentIncome
-            transactions={dashboardData?.last60DaysIncome?.transaction || []}
-            onSeeMore={() => navigate("/income")}
-          />
+          {dashboardData?.last60DaysIncome?.transaction?.length > 0 ? (
+            <RecentIncome
+              transactions={dashboardData?.last60DaysIncome?.transaction || []}
+              onSeeMore={() => navigate("/income")}
+            />
+          ) : (
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+              <h5 className="text-lg font-medium mb-4">Latest Income</h5>
+              <EmptyState
+                message="No income recorded yet"
+                imgUrl="https://em-content.zobj.net/source/apple/391/money-bag_1f4b0.png" // Apple Money Bag
+              />
+            </div>
+          )}
         </div>
 
-        {/* FINANCIAL REPORT MODAL SA DOWNLOAD */}
         <FinancialReportModal
           isOpen={showReport}
           onClose={() => setShowReport(false)}
