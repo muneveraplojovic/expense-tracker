@@ -36,7 +36,7 @@ const Home = () => {
     setLoading(true);
     try {
       const response = await axiosInstance.get(
-        `${API_PATH.DASHBOARD.GET_DATA}`
+        `${API_PATH.DASHBOARD.GET_DATA}`,
       );
       if (response.data) setDashboardData(response.data);
     } catch (error) {
@@ -50,7 +50,7 @@ const Home = () => {
     try {
       const response = await axiosInstance.get(
         `${API_PATH.DASHBOARD.GET_DATA}/download`,
-        { responseType: "blob" }
+        { responseType: "blob" },
       );
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement("a");
@@ -73,16 +73,14 @@ const Home = () => {
 
   const filteredExpenseData = filterTransactions(
     dashboardData?.last30DaysExpenses?.transaction || [],
-    expenseDays
+    expenseDays,
   );
 
   const filteredIncomeData = filterTransactions(
     dashboardData?.last60DaysIncome?.transaction || [],
-    incomeDays
+    incomeDays,
   );
 
-  // --- OVO JE KLJUČNO: KORISTIMO SLIKE UMESTO EMOJI TEKSTA ---
-  // img src vodi direktno na Apple verziju ikonice
   const EmptyState = ({ message, imgUrl }) => (
     <div className="flex flex-col items-center justify-center py-10 px-4 bg-white border border-dashed border-gray-200 rounded-xl text-center">
       <img src={imgUrl} alt="icon" className="w-12 h-12 mb-3 opacity-80" />
@@ -133,14 +131,13 @@ const Home = () => {
           {dashboardData?.recentTransactions?.length > 0 ? (
             <RecentTransactions
               transactions={dashboardData?.recentTransactions}
-              onSeeMore={() => navigate("/expense")}
             />
           ) : (
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
               <h5 className="text-lg font-medium mb-4">Recent Transactions</h5>
               <EmptyState
                 message="No recent activity found"
-                imgUrl="https://em-content.zobj.net/source/apple/391/sleeping-face_1f634.png" // Apple ZZZ Face
+                imgUrl="https://em-content.zobj.net/source/apple/391/sleeping-face_1f634.png"
               />
             </div>
           )}
@@ -164,28 +161,19 @@ const Home = () => {
             ) : (
               <EmptyState
                 message="No expense data for this period"
-                imgUrl="https://em-content.zobj.net/source/apple/391/chart-decreasing_1f4c9.png" // Apple Chart
+                imgUrl="https://em-content.zobj.net/source/apple/391/chart-decreasing_1f4c9.png"
               />
             )}
           </div>
 
+          {/* ExpenseTransaction - uvek renderuje, sama hendla empty state */}
           <div className="mt-8 md:mt-0">
-            {dashboardData?.last30DaysExpenses?.transaction?.length > 0 ? (
-              <ExpenseTransaction
-                transactions={
-                  dashboardData?.last30DaysExpenses?.transaction || []
-                }
-                onSeeMore={() => navigate("/expense")}
-              />
-            ) : (
-              <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-full">
-                <h5 className="text-lg font-medium mb-4">Latest Expenses</h5>
-                <EmptyState
-                  message="No expenses recorded yet"
-                  imgUrl="https://em-content.zobj.net/source/apple/391/money-with-wings_1f4b8.png" // Apple Money Wings
-                />
-              </div>
-            )}
+            <ExpenseTransaction
+              transactions={
+                dashboardData?.last30DaysExpenses?.transaction || []
+              }
+              onSeeMore={() => navigate("/expense")}
+            />
           </div>
 
           <div className="flex flex-col gap-4">
@@ -201,7 +189,7 @@ const Home = () => {
             ) : (
               <EmptyState
                 message="No income data for this period"
-                imgUrl="https://em-content.zobj.net/source/apple/391/chart-increasing_1f4c8.png" // Apple Chart Up
+                imgUrl="https://em-content.zobj.net/source/apple/391/chart-increasing_1f4c8.png"
               />
             )}
           </div>
@@ -216,7 +204,7 @@ const Home = () => {
               <h5 className="text-lg font-medium mb-4">Latest Income</h5>
               <EmptyState
                 message="No income recorded yet"
-                imgUrl="https://em-content.zobj.net/source/apple/391/money-bag_1f4b0.png" // Apple Money Bag
+                imgUrl="https://em-content.zobj.net/source/apple/391/money-bag_1f4b0.png"
               />
             </div>
           )}
