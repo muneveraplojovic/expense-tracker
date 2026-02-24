@@ -13,6 +13,8 @@ import Income from "../src/pages/Dashboard/Income";
 import Expense from "../src/pages/Dashboard/Expense";
 import UserProvider from "./context/userContext";
 import { Toaster } from "react-hot-toast";
+import Profile from "./pages/Dashboard/Profile";
+import About from "./pages/Dashboard/About";
 
 const App = () => {
   return (
@@ -26,6 +28,10 @@ const App = () => {
               <Route path="/dashboard" exact element={<Home />} />
               <Route path="/income" exact element={<Income />} />
               <Route path="/expense" exact element={<Expense />} />
+              <Route path="/profile" exact element={<Profile />} />
+              <Route path="/about" exact element={<About />} />
+
+
             </Routes>
             <Toaster
               position="bottom-right"

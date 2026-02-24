@@ -71,3 +71,44 @@ exports.getUserInfo = async (req, res) => {
         res.status(500).json({message: "error getting user", error: err.message})
     }
 }
+
+// Update User Profile
+exports.updateUserProfile = async (req, res) => {
+    const { fullName, email, profileImageUrl, oldPassword, newPassword } = req.body;
+
+    try {
+        const user = await User.findById(req.user.id);
+        if (!user) return res.status(404).json({ message: "User not found" });
+
+        // Ažuriraj obična polja
+        if (fullName) user.fullName = fullName;
+        if (email) user.email = email;
+        if (profileImageUrl !== undefined) user.profileImageUrl = profileImageUrl;
+
+        // Ako želi da promeni lozinku
+        if (newPassword) {
+            if (!oldPassword) {
+                return res.status(400).json({ message: "Please provide your current password" });
+            }
+            const isMatch = await user.comparePassword(oldPassword);
+            if (!isMatch) {
+                return res.status(400).json({ message: "Current password is incorrect" });
+            }
+            user.password = newPassword; // pre('save') će je automatski heširati
+        }
+
+        await user.save();
+
+        res.status(200).json({
+            message: "Profile updated successfully",
+            user: {
+                id: user._id,
+                fullName: user.fullName,
+                email: user.email,
+                profileImageUrl: user.profileImageUrl,
+            }
+        });
+    } catch (err) {
+        res.status(500).json({ message: "Error updating profile", error: err.message });
+    }
+};

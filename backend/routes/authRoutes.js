@@ -1,11 +1,12 @@
-const express = require("express")
-const { protect } = require("../middlewares/authMiddleware.js")
+const express = require("express");
+const { protect } = require("../middlewares/authMiddleware.js");
 const upload = require("../middlewares/uploadMiddleware.js");
 
 const {
-    registerUser, 
-    loginUser, 
-    getUserInfo,
+  registerUser,
+  loginUser,
+  getUserInfo,
+  updateUserProfile, // ← DODAJ OVO
 } = require("../controller/authController.js");
 
 const router = express.Router();
@@ -13,13 +14,14 @@ const router = express.Router();
 router.post("/register", registerUser);
 router.post("/login", loginUser);
 router.get("/getUser", protect, getUserInfo);
-router.post("/upload-image", upload.single("image"), (req, res)=>{
-    if (!req.file) {
-        return res.status(409).json({message: "no file uploaded"})
-    }
-    const imageUrl = `${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`
+router.post("/upload-image", upload.single("image"), (req, res) => {
+  if (!req.file) {
+    return res.status(409).json({ message: "no file uploaded" });
+  }
+  const imageUrl = `${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`;
 
-    res.status(200).json({imageUrl})
-})
+  res.status(200).json({ imageUrl });
+});
+router.put("/profile", protect, updateUserProfile); // ← DODAJ OVO
 
-module.exports = router
+module.exports = router;
