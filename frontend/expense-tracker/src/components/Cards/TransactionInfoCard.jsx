@@ -6,7 +6,7 @@ import {
   LuTrendingUp,
   LuUtensils,
 } from "react-icons/lu";
-import { useCurrency } from "../../context/CurrencyContext"; // <--- 1. UVOZI CONTEXT
+import { useCurrency } from "../../context/CurrencyContext";
 
 const TransactionInfoCard = ({
   title,
@@ -18,15 +18,15 @@ const TransactionInfoCard = ({
   onDelete,
   onEdit,
 }) => {
-  // 2. IZVUCI FORMATER
   const { formatAmount } = useCurrency();
 
   const getAmountStyles = () =>
     type === "income" ? "bg-green-50 text-green-500" : "bg-red-50 text-red-500";
 
   return (
-    <div className="group relative flex items-center gap-4 mt-2 p-3 rounded-lg hover:bg-gray-100/50">
-      <div className="w-12 h-12 flex items-center justify-center text-xl text-gray-800 bg-gray-100 rounded-full">
+    <div className="group relative flex items-center gap-3 mt-2 p-3 rounded-lg hover:bg-gray-100/50">
+      {/* Ikonica */}
+      <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center text-xl text-gray-800 bg-gray-100 rounded-full">
         {icon ? (
           icon.includes("http") ||
           icon.includes("data:") ||
@@ -37,46 +37,50 @@ const TransactionInfoCard = ({
               alt={title}
             />
           ) : (
-            <span className="text-2xl">{icon}</span>
+            <span className="text-xl">{icon}</span>
           )
         ) : (
           <LuUtensils />
         )}
       </div>
 
-      <div className="flex-1 flex items-center justify-between">
-        <div>
-          <p className="text-sm text-gray-700 font-medium">{title}</p>
-          <p className="text-xs text-gray-500 mt-1">{date}</p>
-        </div>
+      {/* Naslov + datum */}
+      <div className="flex-1 min-w-0">
+        <p className="text-sm text-gray-700 font-medium truncate">{title}</p>
+        <p className="text-xs text-gray-400">{date}</p>
+      </div>
 
-        <div className="flex items-center gap-2">
-          {!hideDeleteBtn && (
-            <>
-              <button
-                className="text-gray-400 hover:text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                onClick={onEdit}
-              >
-                <LuPencil size={18} />
-              </button>
+      {/* Akcije + iznos */}
+      <div className="flex items-center gap-1 flex-shrink-0">
+        {!hideDeleteBtn && (
+          <>
+            <button
+              className="text-gray-400 hover:text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer p-1"
+              onClick={onEdit}
+            >
+              <LuPencil size={15} />
+            </button>
+            <button
+              className="text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer p-1"
+              onClick={onDelete}
+            >
+              <LuTrash2 size={15} />
+            </button>
+          </>
+        )}
 
-              <button
-                className="text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                onClick={onDelete}
-              >
-                <LuTrash2 size={18} />
-              </button>
-            </>
+        {/* Iznos badge - kompaktan, sve u jedan red */}
+        <div
+          className={`flex items-center gap-1 px-2 py-1 rounded-md ${getAmountStyles()}`}
+        >
+          <span className="text-xs font-semibold whitespace-nowrap">
+            {type === "income" ? "+" : "-"} {formatAmount(amount)}
+          </span>
+          {type === "income" ? (
+            <LuTrendingUp size={13} />
+          ) : (
+            <LuTrendingDown size={13} />
           )}
-          <div
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-md ${getAmountStyles()}`}
-          >
-            <h6 className="text-xs font-medium">
-              {/* 3. KORISTI formatAmount UMESTO HARDCODED SIMBOLA */}
-              {type === "income" ? "+" : "-"} {formatAmount(amount)}
-            </h6>
-            {type === "income" ? <LuTrendingUp /> : <LuTrendingDown />}
-          </div>
         </div>
       </div>
     </div>

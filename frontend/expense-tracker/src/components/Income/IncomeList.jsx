@@ -11,7 +11,7 @@ import moment from "moment";
 
 const IncomeList = ({ transactions, onDelete, onEdit, onDownload }) => {
   const [currentPage, setCurrentPage] = useState(1);
-  const [isViewAll, setIsViewAll] = useState(false); // <--- NOVO
+  const [isViewAll, setIsViewAll] = useState(false);
   const itemsPerPage = 6;
 
   const indexOfLastItem = currentPage * itemsPerPage;
@@ -31,7 +31,6 @@ const IncomeList = ({ transactions, onDelete, onEdit, onDownload }) => {
     <div className="card">
       <div className="flex items-center justify-between">
         <h5 className="text-lg">Income Sources</h5>
-
         <button className="card-btn" onClick={onDownload}>
           <LuDownload className="text-base" /> Download
         </button>
@@ -52,57 +51,49 @@ const IncomeList = ({ transactions, onDelete, onEdit, onDownload }) => {
         ))}
       </div>
 
-      {/* FOOTER */}
       {transactions.length > itemsPerPage && (
-        <div className="flex items-center justify-between mt-6 border-t pt-4 border-gray-100">
-          {/* SPACER LEVO */}
-          <div className="flex-1"></div>
+        <div className="flex flex-col items-center gap-3 mt-6 border-t pt-4 border-gray-100">
+          {/* 1. VIEW ALL - gore */}
+          <button
+            onClick={() => setIsViewAll(!isViewAll)}
+            className="text-sm text-primary font-medium hover:underline flex items-center gap-1"
+          >
+            {isViewAll ? "Show Less" : "View All"}
+            {isViewAll ? <LuArrowUp /> : <LuArrowDown />}
+          </button>
 
-          {/* CENTRIRANA PAGINACIJA */}
-          <div className="flex-1 flex justify-center">
-            {!isViewAll && (
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handlePrev}
-                  disabled={currentPage === 1}
-                  className={`p-2 rounded-md border border-gray-200 transition-colors ${
-                    currentPage === 1
-                      ? "opacity-50 cursor-not-allowed"
-                      : "hover:bg-gray-100"
-                  }`}
-                >
-                  <LuChevronLeft />
-                </button>
+          {/* 2. PAGINACIJA - ispod, sakrivena kad je View All */}
+          {!isViewAll && (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handlePrev}
+                disabled={currentPage === 1}
+                className={`p-2 rounded-md border border-gray-200 transition-colors ${
+                  currentPage === 1
+                    ? "opacity-50 cursor-not-allowed"
+                    : "hover:bg-gray-100"
+                }`}
+              >
+                <LuChevronLeft />
+              </button>
 
-                <span className="text-sm text-gray-600 font-medium">
-                  Page {currentPage} of {totalPages}
-                </span>
+              <span className="text-sm text-gray-600 font-medium">
+                Page {currentPage} of {totalPages}
+              </span>
 
-                <button
-                  onClick={handleNext}
-                  disabled={currentPage === totalPages}
-                  className={`p-2 rounded-md border border-gray-200 transition-colors ${
-                    currentPage === totalPages
-                      ? "opacity-50 cursor-not-allowed"
-                      : "hover:bg-gray-100"
-                  }`}
-                >
-                  <LuChevronRight />
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* VIEW ALL DUGME DESNO */}
-          <div className="flex-1 flex justify-end">
-            <button
-              onClick={() => setIsViewAll(!isViewAll)}
-              className="text-sm text-primary font-medium hover:underline flex items-center gap-1"
-            >
-              {isViewAll ? "Show Less" : "View All"}
-              {isViewAll ? <LuArrowUp /> : <LuArrowDown />}
-            </button>
-          </div>
+              <button
+                onClick={handleNext}
+                disabled={currentPage === totalPages}
+                className={`p-2 rounded-md border border-gray-200 transition-colors ${
+                  currentPage === totalPages
+                    ? "opacity-50 cursor-not-allowed"
+                    : "hover:bg-gray-100"
+                }`}
+              >
+                <LuChevronRight />
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

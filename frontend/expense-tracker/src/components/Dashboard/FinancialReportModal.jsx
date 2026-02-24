@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import Modal from "../Modal";
 import { useCurrency } from "../../context/CurrencyContext";
 import { generateReportStats } from "../../utils/helper";
-// UKLONIO SAM LuPieChart iz importa jer pravi gresku. Ostalo je sigurno.
 import {
   LuPrinter,
   LuTrendingUp,
@@ -41,34 +40,34 @@ const FinancialReportModal = ({
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Financial Report 📊">
       <div className="print-section p-2">
-        <div className="flex justify-between items-end border-b border-gray-200 pb-4 mb-6">
+        {/* Header: na mobilnom stack, na md red */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-gray-200 pb-4 mb-6 gap-3">
           <div>
-            <h2 className="text-2xl font-bold text-gray-800">
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-800">
               Account Statement
             </h2>
             <p className="text-sm text-gray-500">
               Generated on: {moment().format("MMMM Do YYYY, h:mm a")}
             </p>
           </div>
-          <div className="text-right">
-            {showBoth && (
-              <>
-                <p className="text-xs text-gray-400 font-medium uppercase tracking-wider">
-                  Net Balance
-                </p>
-                <h3
-                  className={`text-xl font-bold ${
-                    stats.balance >= 0 ? "text-green-600" : "text-red-600"
-                  }`}
-                >
-                  {formatAmount(stats.balance)}
-                </h3>
-              </>
-            )}
-          </div>
+          {showBoth && (
+            <div className="sm:text-right">
+              <p className="text-xs text-gray-400 font-medium uppercase tracking-wider">
+                Net Balance
+              </p>
+              <h3
+                className={`text-lg sm:text-xl font-bold ${
+                  stats.balance >= 0 ? "text-green-600" : "text-red-600"
+                }`}
+              >
+                {formatAmount(stats.balance)}
+              </h3>
+            </div>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        {/* Income / Expense kartice — na mobilnom uvek 1 kolona */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
           {showIncome && (
             <div className="bg-green-50 p-4 rounded-lg border border-green-100">
               <div className="flex items-center gap-2 mb-1">
@@ -79,7 +78,7 @@ const FinancialReportModal = ({
                   Total Income
                 </p>
               </div>
-              <p className="text-lg font-bold text-gray-800">
+              <p className="text-lg font-bold text-gray-800 break-all">
                 {formatAmount(stats.totalIncome)}
               </p>
               <p className="text-xs text-gray-500 mt-1">
@@ -101,7 +100,7 @@ const FinancialReportModal = ({
                   Total Expense
                 </p>
               </div>
-              <p className="text-lg font-bold text-gray-800">
+              <p className="text-lg font-bold text-gray-800 break-all">
                 {formatAmount(stats.totalExpense)}
               </p>
               <p className="text-xs text-gray-500 mt-1">
@@ -116,7 +115,6 @@ const FinancialReportModal = ({
 
         {showBoth && (
           <div className="mb-6">
-            {/* OVDE JE BIO PROBLEM. ZAMENIO SAM IKONICU EMOJIJEM */}
             <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
               📊 Cash Flow Distribution
             </h4>
@@ -167,7 +165,12 @@ const FinancialReportModal = ({
           </div>
         )}
 
-        <div className="grid grid-cols-3 gap-4 border-t border-gray-100 pt-4">
+        {/* Stats footer — na mobilnom 1 kolona ako nema showBoth */}
+        <div
+          className={`grid gap-4 border-t border-gray-100 pt-4 ${
+            showBoth ? "grid-cols-3" : "grid-cols-1"
+          }`}
+        >
           <div className="text-center">
             <p className="text-xs text-gray-400">Transactions</p>
             <p className="font-semibold text-gray-700">
@@ -198,18 +201,19 @@ const FinancialReportModal = ({
           )}
         </div>
 
-        <div className="mt-8 pt-4 border-t border-gray-200 flex justify-end gap-3 no-print">
+        {/* Akcijska dugmad — na mobilnom puna širina */}
+        <div className="mt-8 pt-4 border-t border-gray-200 flex flex-col sm:flex-row justify-end gap-3 no-print">
           {onDownload && (
             <button
               onClick={onDownload}
-              className="flex items-center gap-2 bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium"
+              className="flex items-center justify-center gap-2 bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium w-full sm:w-auto"
             >
               <LuDownload /> Download Excel
             </button>
           )}
           <button
             onClick={handlePrint}
-            className="flex items-center gap-2 bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors text-sm font-medium"
+            className="flex items-center justify-center gap-2 bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors text-sm font-medium w-full sm:w-auto"
           >
             <LuPrinter /> Print Report
           </button>
@@ -227,4 +231,5 @@ const FinancialReportModal = ({
     </Modal>
   );
 };
+
 export default FinancialReportModal;

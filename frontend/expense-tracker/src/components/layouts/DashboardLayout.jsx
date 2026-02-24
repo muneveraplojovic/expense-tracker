@@ -13,7 +13,7 @@ const DashboardLayout = ({ children, activeMenu }) => {
                     <div className='max-[1080px]:hidden'>
                         <SideMenu activeMenu={activeMenu} />
                     </div>
-                    <div className='grow mx-5'>
+                    <div className='grow min-w-0 mx-5'>
                         {children}
                     </div>
                 </div>

@@ -36,11 +36,11 @@ const Income = () => {
     setLoading(true);
     try {
       const response = await axiosInstance.get(
-        `${API_PATH.INCOME.GET_ALL_INCOME}`
+        `${API_PATH.INCOME.GET_ALL_INCOME}`,
       );
       if (response.data) {
         const sortedData = response.data.sort(
-          (a, b) => new Date(b.date) - new Date(a.date)
+          (a, b) => new Date(b.date) - new Date(a.date),
         );
         setIncomeData(sortedData);
       }
@@ -63,10 +63,9 @@ const Income = () => {
         await axiosInstance.put(
           API_PATH.INCOME.ADD_INCOME.replace("/add", "/edit") +
             `/${selectedIncome._id}`,
-          { source, amount, date, icon }
+          { source, amount, date, icon },
         );
 
-        // APPLE EMOJI TOAST
         toast.success(
           <div className="flex items-center gap-2">
             <span>Income updated successfully!</span>
@@ -75,7 +74,7 @@ const Income = () => {
               alt="Edit"
               className="w-5 h-5"
             />
-          </div>
+          </div>,
         );
       } else {
         await axiosInstance.post(API_PATH.INCOME.ADD_INCOME, {
@@ -85,7 +84,6 @@ const Income = () => {
           icon,
         });
 
-        // APPLE EMOJI TOAST
         toast.success(
           <div className="flex items-center gap-2">
             <span>Income added successfully</span>
@@ -94,7 +92,7 @@ const Income = () => {
               alt="Check"
               className="w-5 h-5"
             />
-          </div>
+          </div>,
         );
       }
       setOpenAddIncomeModal(false);
@@ -111,7 +109,6 @@ const Income = () => {
     const differenceInHours = (now - createdAt) / (1000 * 60 * 60);
 
     if (differenceInHours > 24) {
-      // APPLE EMOJI TOAST (GREŠKA)
       toast.error(
         <div className="flex items-center gap-2">
           <span>Cannot edit records older than 24h!</span>
@@ -126,7 +123,7 @@ const Income = () => {
             className="w-4 h-4"
           />
         </div>,
-        { duration: 4000 }
+        { duration: 4000 },
       );
       return;
     }
@@ -139,7 +136,6 @@ const Income = () => {
       await axiosInstance.delete(API_PATH.INCOME.DELETE_INCOME(id));
       setOpenDeleteAlert({ show: false, data: null });
 
-      // APPLE EMOJI TOAST
       toast.success(
         <div className="flex items-center gap-2">
           <span>Income deleted</span>
@@ -148,7 +144,7 @@ const Income = () => {
             alt="Trash"
             className="w-5 h-5"
           />
-        </div>
+        </div>,
       );
       fetchIncomeDetails();
     } catch (error) {
@@ -160,7 +156,7 @@ const Income = () => {
     try {
       const response = await axiosInstance.get(
         API_PATH.INCOME.DOWNLOAD_INCOME,
-        { responseType: "blob" }
+        { responseType: "blob" },
       );
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement("a");
@@ -198,6 +194,7 @@ const Income = () => {
   return (
     <DashboardLayout activeMenu="Income">
       <div className="my-5 mx-auto">
+        {/* Header - naslov + report + currency selector (w-fit, ne puna širina) */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-2">
             <h2 className="text-2xl font-semibold text-gray-800">Income</h2>
@@ -208,34 +205,35 @@ const Income = () => {
               <LuFileText className="text-primary" /> Report
             </button>
           </div>
-          <CurrencySelector />
-        </div>
-
-        {/* --- TOGGLE BUTTONS SA APPLE SLIKAMA --- */}
-        <div className="mb-6 overflow-x-auto pb-2 scrollbar-hide">
-          <div className="flex items-center gap-2">
-            {uniqueCategories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setCategoryFilter(cat)}
-                className={`
-                            px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap flex items-center gap-2
-                            ${
-                              categoryFilter === cat
-                                ? "bg-primary text-white shadow-md shadow-purple-200"
-                                : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 hover:border-gray-300"
-                            }
-                        `}
-              >
-                
-                {cat}
-              </button>
-            ))}
+          {/* w-fit sprečava da se CurrencySelector rasteže preko cele širine */}
+          <div className="w-fit">
+            <CurrencySelector />
           </div>
         </div>
 
+        {/* Category filter pills */}
+        <div className="mb-6 flex flex-wrap gap-2 justify-center md:justify-start">
+          {uniqueCategories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setCategoryFilter(cat)}
+              className={`
+                px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2
+                ${
+                  categoryFilter === cat
+                    ? "bg-primary text-white shadow-md shadow-purple-200"
+                    : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 hover:border-gray-300"
+                }
+              `}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
         <div className="grid grid-cols-1 gap-6">
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-6 items-center md:items-stretch">
+            {" "}
             <IncomeOverview
               transactions={finalFilteredData}
               onAddIncome={() => {
@@ -243,15 +241,13 @@ const Income = () => {
                 setOpenAddIncomeModal(true);
               }}
             />
-
-            <div className="flex justify-between items-center mt-2">
+            {/* Transaction History naslov + FilterTabs ispod */}
+            <div className="flex flex-col items-center gap-2 mt-2">
               <h3 className="text-lg font-medium text-gray-800">
                 Transaction History
               </h3>
               <FilterTabs activeTab={timeRange} onTabChange={setTimeRange} />
             </div>
-
-            {/* LISTA I PRAZNO STANJE */}
             {finalFilteredData.length > 0 ? (
               <IncomeList
                 transactions={finalFilteredData}
@@ -277,7 +273,6 @@ const Income = () => {
           </div>
         </div>
 
-        {/* MODAL TITLE SA APPLE EMOJIJEM */}
         <Modal
           isOpen={openAddIncomeModal}
           onClose={() => {
@@ -305,7 +300,6 @@ const Income = () => {
           />
         </Modal>
 
-        {/* DELETE MODAL TITLE SA APPLE EMOJIJEM */}
         <Modal
           isOpen={openDeleteAlert.show}
           onClose={() => setOpenDeleteAlert({ show: false, data: null })}
