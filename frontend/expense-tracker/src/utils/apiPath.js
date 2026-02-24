@@ -27,4 +27,8 @@ export const API_PATH = {
   IMAGE: {
     UPLOAD_IMAGE: `${BASE_URL}/api/v1/auth/upload-image`,
   },
+  ADMIN: {
+    GET_DASHBOARD: `${BASE_URL}/api/v1/admin/dashboard`,
+    DELETE_USER: (userId) => `${BASE_URL}/api/v1/admin/user/${userId}`,
+  },
 };
