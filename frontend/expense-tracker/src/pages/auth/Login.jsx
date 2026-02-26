@@ -14,10 +14,8 @@ const Login = () => {
   const [error, setError] = useState(null);
 
   const { updateUser } = useContext(UserContext);
-
   const navigate = useNavigate();
 
-  // Handle Login Form Submission
   const handleLogin = async (e) => {
     e.preventDefault();
 
@@ -33,7 +31,6 @@ const Login = () => {
 
     setError("");
 
-    // Login API call
     try {
       const response = await axiosInstance.post(API_PATH.AUTH.LOGIN, {
         email,
@@ -46,6 +43,44 @@ const Login = () => {
         updateUser(user);
         navigate("/dashboard");
         toast.success("Login successful!");
+
+        // Provjeri ima li pozivnicu za partnerski nalog
+        if (
+          user?.invitationStatus === "pending" &&
+          user?.invitationRole === "receiver"
+        ) {
+          setTimeout(() => {
+            toast(
+              (t) => (
+                <div className="flex flex-col gap-0.5">
+                  <p className="font-semibold text-gray-800">
+                    💌 Imaš pozivnicu!
+                  </p>
+                  <button
+                    onClick={() => {
+                      toast.dismiss(t.id);
+                      navigate("/profile");
+                    }}
+                    className="font-medium text-purple-600 hover:text-purple-700 text-left"
+                  >
+                    Pogledaj →
+                  </button>
+                </div>
+              ),
+              {
+                duration: 8000,
+                icon: null,
+                style: {
+                  borderLeft: "3px solid #9333ea",
+                  padding: "6px 8px",
+                  maxWidth: "160px",
+                  fontSize: "10px",
+                  lineHeight: "1.3",
+                },
+              },
+            );
+          }, 800); // malo kašnjenje da se dashboard učita prvo
+        }
       }
     } catch (error) {
       if (error.response && error.response.data.message) {
@@ -58,8 +93,6 @@ const Login = () => {
 
   return (
     <>
-      
-
       <AuthLayout>
         <div className="lg:w-[70%] h-3/4 md:h-full flex flex-col justify-center">
           <h3 className="text-2xl font-semibold text-black">Welcome Back</h3>
