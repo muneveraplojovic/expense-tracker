@@ -7,9 +7,26 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
     profileImageUrl: { type: String, default: null },
-    // ← NOVO: role polje za admin sistem
     role: { type: String, enum: ["user", "admin"], default: "user" },
-    isBanned: { type: Boolean, default: false }, // ← NOVO
+    isBanned: { type: Boolean, default: false },
+
+    // ── ZAJEDNIČKI NALOG ──────────────────────────────────────────
+    linkedUserId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    invitationStatus: {
+      type: String,
+      enum: ["none", "pending", "linked"],
+      default: "none",
+    },
+    invitationRole: {
+      type: String,
+      enum: ["none", "sender", "receiver"],
+      default: "none",
+    },
+    // ─────────────────────────────────────────────────────────────
   },
   {
     timestamps: true,

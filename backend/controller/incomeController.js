@@ -29,10 +29,14 @@ exports.addIncome = async (req, res) => {
 
 // Get All Income Source
 exports.getAllIncome = async (req, res) => {
-  const userId = req.user.id;
-
   try {
-    const income = await Income.find({ userId }).sort({ date: -1 });
+    // Ako je korisnik povezan sa partnerom, vrati prihode OBOJE
+    const linkedUserId = req.user.linkedUserId;
+    const userIds = linkedUserId ? [req.user.id, linkedUserId] : [req.user.id];
+
+    const income = await Income.find({ userId: { $in: userIds } }).sort({
+      date: -1,
+    });
     res.json(income);
   } catch (err) {
     res.status(500).json({ message: "Server Error", error: err.message });
@@ -49,17 +53,16 @@ exports.deleteIncome = async (req, res) => {
   }
 };
 
-// NOVO: Update Income Source
+// Update Income Source
 exports.updateIncome = async (req, res) => {
   try {
     const { id } = req.params;
     const { source, amount, date, icon } = req.body;
 
-    // Pronadji i azuriraj
     const updatedIncome = await Income.findByIdAndUpdate(
       id,
       { source, amount, date: new Date(date), icon },
-      { new: true } // Vrati novi, azurirani objekat
+      { new: true },
     );
 
     if (!updatedIncome) {
@@ -74,10 +77,13 @@ exports.updateIncome = async (req, res) => {
 
 // Download Income Excel
 exports.downloadIncomeExcel = async (req, res) => {
-  const userId = req.user.id;
-
   try {
-    const income = await Income.find({ userId }).sort({ date: -1 });
+    const linkedUserId = req.user.linkedUserId;
+    const userIds = linkedUserId ? [req.user.id, linkedUserId] : [req.user.id];
+
+    const income = await Income.find({ userId: { $in: userIds } }).sort({
+      date: -1,
+    });
 
     const data = income.map((item) => ({
       Source: item.source,

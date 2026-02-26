@@ -6,6 +6,7 @@ import { API_PATH } from "../../utils/apiPath";
 import { useUserAuth } from "../../hooks/useUserAuth";
 import uploadImage from "../../utils/uploadImage";
 import toast from "react-hot-toast";
+import PartnerSettings from "../../components/Settings/PartnerSettings";
 import {
   LuUser,
   LuMail,
@@ -34,7 +35,6 @@ const Profile = () => {
     const file = e.target.files[0];
     if (!file) return;
 
-    // Preview lokalno odmah
     const localPreview = URL.createObjectURL(file);
     setProfileImageUrl(localPreview);
 
@@ -99,30 +99,25 @@ const Profile = () => {
           </p>
         </div>
 
+        {/* ── Partner kartica — ODVOJENA, van glavnog card-a ── */}
+        <div className="mb-4">
+          <PartnerSettings />
+        </div>
+
         {/* Main Card */}
         <div className="bg-white p-6 md:p-10 rounded-2xl shadow-sm border border-gray-100">
           {/* Avatar upload */}
           <div className="flex items-center gap-4 mb-8">
             <div className="relative group">
-              {(profileImageUrl && !profileImageUrl.startsWith("blob:")) ||
-              (profileImageUrl && profileImageUrl.startsWith("blob:")) ? (
-                profileImageUrl ? (
-                  <img
-                    src={profileImageUrl}
-                    alt="Profile"
-                    className="w-20 h-20 rounded-full object-cover border-2 border-purple-200"
-                    onError={(e) => {
-                      e.target.style.display = "none";
-                    }}
-                  />
-                ) : (
-                  <CharAvatar
-                    fullName={fullName}
-                    width="w-20"
-                    height="h-20"
-                    style="text-xl"
-                  />
-                )
+              {profileImageUrl ? (
+                <img
+                  src={profileImageUrl}
+                  alt="Profile"
+                  className="w-20 h-20 rounded-full object-cover border-2 border-purple-200"
+                  onError={(e) => {
+                    e.target.style.display = "none";
+                  }}
+                />
               ) : (
                 <CharAvatar
                   fullName={fullName}
@@ -132,7 +127,6 @@ const Profile = () => {
                 />
               )}
 
-              {/* Overlay dugme za upload */}
               <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={imageUploading}

@@ -25,16 +25,21 @@ exports.addExpense = async (req, res) => {
 
 // Get All Expenses
 exports.getAllExpense = async (req, res) => {
-  const userId = req.user.id;
   try {
-    const expense = await Expense.find({ userId }).sort({ date: -1 });
+    // Ako je korisnik povezan sa partnerom, vrati troškove OBOJE
+    const linkedUserId = req.user.linkedUserId;
+    const userIds = linkedUserId ? [req.user.id, linkedUserId] : [req.user.id];
+
+    const expense = await Expense.find({ userId: { $in: userIds } }).sort({
+      date: -1,
+    });
     res.json(expense);
   } catch (err) {
     res.status(500).json({ message: "Server Error", error: err.message });
   }
 };
 
-// Update Expense (NOVO)
+// Update Expense
 exports.updateExpense = async (req, res) => {
   try {
     const { id } = req.params;
@@ -42,7 +47,7 @@ exports.updateExpense = async (req, res) => {
     const updatedExpense = await Expense.findByIdAndUpdate(
       id,
       { category, amount, date: new Date(date), icon },
-      { new: true }
+      { new: true },
     );
     if (!updatedExpense)
       return res.status(404).json({ message: "Expense not found" });
@@ -64,9 +69,13 @@ exports.deleteExpense = async (req, res) => {
 
 // Download Excel
 exports.downloadExpenseExcel = async (req, res) => {
-  const userId = req.user.id;
   try {
-    const expense = await Expense.find({ userId }).sort({ date: -1 });
+    const linkedUserId = req.user.linkedUserId;
+    const userIds = linkedUserId ? [req.user.id, linkedUserId] : [req.user.id];
+
+    const expense = await Expense.find({ userId: { $in: userIds } }).sort({
+      date: -1,
+    });
     const data = expense.map((item) => ({
       Category: item.category,
       Amount: item.amount,

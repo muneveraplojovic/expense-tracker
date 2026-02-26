@@ -12,6 +12,7 @@ const expenseRoutes = require("./routes/expenseRoutes.js");
 const dashboardRoutes = require("./routes/dashboardRoutes.js");
 const adminRoutes = require("./routes/adminRoutes.js");
 const contactRoutes = require("./routes/contactRoutes.js");
+const partnerRoutes = require("./routes/partnerRoutes.js"); // ← DODAJ
 
 // Middleware to handle CORS
 app.use(
@@ -33,6 +34,7 @@ app.use("/api/v1/expense", expenseRoutes);
 app.use("/api/v1/dashboard", dashboardRoutes);
 app.use("/api/v1/admin", adminRoutes);
 app.use("/api/v1/contact", contactRoutes);
+app.use("/api/v1/partner", partnerRoutes); // ← DODAJ (ispod ostalih ruta)
 
 // Serve uploads folder
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));

@@ -2,63 +2,68 @@ const Income = require("../models/Income.js");
 const Expense = require("../models/Expense.js");
 const xlsx = require("xlsx");
 const { isValidObjectId, Types } = require("mongoose");
-const Announcement = require("../models/Announcement.js"); // ← DODATO
+const Announcement = require("../models/Announcement.js");
 
 // Dashboard Data
 exports.getDashboardData = async (req, res) => {
   try {
     const userId = req.user.id;
-    const userObjectId = new Types.ObjectId(String(userId));
 
-    // fetch total income and expense
+    // Ako je korisnik povezan sa partnerom, uključi i partnera
+    const linkedUserId = req.user.linkedUserId;
+    const userIds = linkedUserId
+      ? [new Types.ObjectId(String(userId)), new Types.ObjectId(String(linkedUserId))]
+      : [new Types.ObjectId(String(userId))];
+
+    // Za .find() pozive koristimo string verzije
+    const userIdsRaw = linkedUserId ? [userId, linkedUserId] : [userId];
+
+    // fetch total income and expense (aggregate sa $in)
     const totalIncome = await Income.aggregate([
-      { $match: { userId: userObjectId } },
+      { $match: { userId: { $in: userIds } } },
       { $group: { _id: null, total: { $sum: "$amount" } } },
     ]);
 
     const totalExpense = await Expense.aggregate([
-      { $match: { userId: userObjectId } },
+      { $match: { userId: { $in: userIds } } },
       { $group: { _id: null, total: { $sum: "$amount" } } },
     ]);
 
-    // get income transaction in last 60 days
+    // get income transactions in last 60 days
     const last60DaysIncomeTransactions = await Income.find({
-      userId,
+      userId: { $in: userIdsRaw },
       date: { $gte: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000) },
     }).sort({ date: -1 });
 
-    // get total income for last 60 days
     const incomeLast60Days = last60DaysIncomeTransactions.reduce(
       (sum, transaction) => sum + transaction.amount,
       0
     );
 
-    // Get expense transaction in last 30 days
+    // Get expense transactions in last 30 days
     const last30DaysExpenseTransactions = await Expense.find({
-      userId,
+      userId: { $in: userIdsRaw },
       date: { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
     }).sort({ date: -1 });
 
-    // Get total expense for last 30 days
     const expenseLast30Days = last30DaysExpenseTransactions.reduce(
       (sum, transaction) => sum + transaction.amount,
       0
     );
 
-    // Fetch last 5 transactions income + expense
+    // Fetch last 5 transactions income + expense (zajednički)
     const lastTransactions = [
-      ...(await Income.find({ userId }).sort({ date: -1 }).limit(5)).map(
+      ...(await Income.find({ userId: { $in: userIdsRaw } }).sort({ date: -1 }).limit(5)).map(
         (txn) => ({ ...txn.toObject(), type: "income" })
       ),
-      ...(await Expense.find({ userId }).sort({ date: -1 }).limit(5)).map(
+      ...(await Expense.find({ userId: { $in: userIdsRaw } }).sort({ date: -1 }).limit(5)).map(
         (txn) => ({ ...txn.toObject(), type: "expense" })
       ),
     ].sort((a, b) => b.date - a.date);
 
-    // ← DODATO: Aktivno obavještenje za baner
+    // Aktivno obavještenje za baner
     const activeAnn = await Announcement.findOne({ isActive: true }).sort({ createdAt: -1 });
 
-    // final response
     res.json({
       totalBalance:
         (totalIncome[0]?.total || 0) - (totalExpense[0]?.total || 0),
@@ -73,7 +78,7 @@ exports.getDashboardData = async (req, res) => {
         transaction: last60DaysIncomeTransactions,
       },
       recentTransactions: lastTransactions,
-      activeAnnouncement: activeAnn || null, // ← DODATO
+      activeAnnouncement: activeAnn || null,
     });
   } catch (err) {
     res.status(500).json({ message: "Server Error", error: err.message });
@@ -83,10 +88,12 @@ exports.getDashboardData = async (req, res) => {
 // Download kombinovanog Financial Report-a (Income + Expense)
 exports.downloadFinancialReport = async (req, res) => {
   const userId = req.user.id;
+  const linkedUserId = req.user.linkedUserId;
+  const userIds = linkedUserId ? [userId, linkedUserId] : [userId];
 
   try {
-    const incomeData = await Income.find({ userId }).sort({ date: -1 });
-    const expenseData = await Expense.find({ userId }).sort({ date: -1 });
+    const incomeData = await Income.find({ userId: { $in: userIds } }).sort({ date: -1 });
+    const expenseData = await Expense.find({ userId: { $in: userIds } }).sort({ date: -1 });
 
     const incomeSheetData = incomeData.map((item) => ({
       Type: "Income",
