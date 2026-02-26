@@ -9,6 +9,7 @@ const userSchema = new mongoose.Schema(
     profileImageUrl: { type: String, default: null },
     // ← NOVO: role polje za admin sistem
     role: { type: String, enum: ["user", "admin"], default: "user" },
+    isBanned: { type: Boolean, default: false }, // ← NOVO
   },
   {
     timestamps: true,

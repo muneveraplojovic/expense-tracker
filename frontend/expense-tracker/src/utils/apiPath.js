@@ -28,7 +28,18 @@ export const API_PATH = {
     UPLOAD_IMAGE: `${BASE_URL}/api/v1/auth/upload-image`,
   },
   ADMIN: {
-    GET_DASHBOARD: `${BASE_URL}/api/v1/admin/dashboard`,
-    DELETE_USER: (userId) => `${BASE_URL}/api/v1/admin/user/${userId}`,
-  },
+  GET_DASHBOARD:        `${BASE_URL}/api/v1/admin/dashboard`,
+  DELETE_USER:          (userId) => `${BASE_URL}/api/v1/admin/user/${userId}`,
+  BAN_USER:             (userId) => `${BASE_URL}/api/v1/admin/ban/${userId}`,
+  GET_ANNOUNCEMENTS:    `${BASE_URL}/api/v1/admin/announcements`,
+  CREATE_ANNOUNCEMENT:  `${BASE_URL}/api/v1/admin/announcements`,
+  DELETE_ANNOUNCEMENT:  (id) => `${BASE_URL}/api/v1/admin/announcements/${id}`,
+  TOGGLE_ANNOUNCEMENT:  (id) => `${BASE_URL}/api/v1/admin/announcements/${id}/toggle`,
+  GET_INBOX:            `${BASE_URL}/api/v1/admin/inbox`,
+  MARK_MESSAGE_READ:    (id) => `${BASE_URL}/api/v1/admin/inbox/${id}/read`,
+  DELETE_MESSAGE:       (id) => `${BASE_URL}/api/v1/admin/inbox/${id}`,
+},
+CONTACT: {
+  SEND_MESSAGE: `${BASE_URL}/api/v1/contact`,
+},
 };

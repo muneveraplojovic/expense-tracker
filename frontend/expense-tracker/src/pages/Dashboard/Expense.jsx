@@ -214,7 +214,7 @@ const Expense = () => {
             </button>
           </div>
           {/* w-fit sprečava da se CurrencySelector rasteže preko cele širine */}
-          <div className="w-fit ">
+          <div className="w-full flex justify-center md:w-auto md:justify-end">
             <CurrencySelector />
           </div>
         </div>
@@ -249,12 +249,14 @@ const Expense = () => {
                 setOpenAddExpenseModal(true);
               }}
             />
-            {/* Transaction History naslov + FilterTabs ispod */}
-            <div className="flex flex-col items-center gap-2 mt-2">
+            {/* Transaction History i FilterTabs */}
+            <div className="relative flex flex-col md:flex-row items-center justify-center mt-2 mb-6 w-full">
               <h3 className="text-lg font-medium text-gray-800">
                 Transaction History
               </h3>
-              <FilterTabs activeTab={timeRange} onTabChange={setTimeRange} />
+              <div className="md:absolute md:right-0 mt-3 md:mt-0">
+                <FilterTabs activeTab={timeRange} onTabChange={setTimeRange} />
+              </div>
             </div>
             {finalFilteredData.length > 0 ? (
               <ExpenseList

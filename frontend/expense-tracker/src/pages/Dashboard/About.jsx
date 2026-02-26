@@ -1,15 +1,37 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import { useUserAuth } from "../../hooks/useUserAuth";
+import axiosInstance from "../../utils/axiosInstance";
+import { API_PATH } from "../../utils/apiPath";
 import toast from "react-hot-toast";
 import {
   LuMail,
   LuUser,
   LuMessageSquare,
-  LuGithub,
-  LuLinkedin,
   LuLayoutDashboard,
 } from "react-icons/lu";
+
+// Twemoji helper – koristi jsdelivr CDN koji pouzdano radi sa ZWJ emojijima
+const Twemoji = ({ emoji, size = 48 }) => {
+  // Konvertuj svaki Unicode code point u hex, uključujući ZWJ (200d) i variation selectors
+  const codePoint = [...emoji]
+    .map((c) => c.codePointAt(0).toString(16).toLowerCase())
+    .filter((cp) => cp !== "fe0f") // ukloni variation selector-16, Twemoji ga ne koristi uvijek
+    .join("-");
+
+  const src = `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codePoint}.svg`;
+
+  return (
+    <img
+      src={src}
+      alt={emoji}
+      width={size}
+      height={size}
+      draggable={false}
+      style={{ userSelect: "none" }}
+    />
+  );
+};
 
 const TEAM = [
   {
@@ -35,6 +57,12 @@ const TEAM = [
   },
 ];
 
+const STATS = [
+  { value: "100%", label: "Open Source" },
+  { value: "∞", label: "Transakcija" },
+  { value: "24/7", label: "Dostupnost" },
+];
+
 const About = () => {
   useUserAuth();
 
@@ -43,25 +71,33 @@ const About = () => {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!name || !email || !message) {
-      toast.error("Please fill in all fields!");
+      toast.error("Molimo popunite sva polja!");
       return;
     }
     setLoading(true);
-    setTimeout(() => {
-      toast.success("✉️ Message sent! We'll get back to you soon.");
+    try {
+      await axiosInstance.post(API_PATH.CONTACT.SEND_MESSAGE, {
+        name,
+        email,
+        message,
+      });
+      toast.success("Poruka poslana! Javit ćemo se uskoro.");
       setName("");
       setEmail("");
       setMessage("");
+    } catch (error) {
+      toast.error("Greška pri slanju. Pokušaj ponovo.");
+    } finally {
       setLoading(false);
-    }, 800);
+    }
   };
 
   return (
     <DashboardLayout activeMenu="About">
       <div className="my-5 mx-auto max-w-4xl">
-        {/* ── Hero Section ── */}
+        {/* Hero */}
         <div className="bg-white p-8 md:p-12 rounded-2xl shadow-sm border border-gray-100 mb-6 text-center">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-purple-100 rounded-2xl mb-4">
             <LuLayoutDashboard className="text-3xl text-purple-600" />
@@ -78,43 +114,44 @@ const About = () => {
             troškovima — jasno, pregledno i bez stresa.
           </p>
 
-          <div className="flex items-center justify-center gap-8 mt-8 pt-6 border-t border-gray-100">
-            <div className="text-center">
-              <p className="text-2xl font-bold text-purple-600">100%</p>
-              <p className="text-xs text-gray-500 mt-1">Open Source</p>
-            </div>
-            <div className="w-px h-10 bg-gray-200" />
-            <div className="text-center">
-              <p className="text-2xl font-bold text-purple-600">∞</p>
-              <p className="text-xs text-gray-500 mt-1">Transakcija</p>
-            </div>
-            <div className="w-px h-10 bg-gray-200" />
-            <div className="text-center">
-              <p className="text-2xl font-bold text-purple-600">24/7</p>
-              <p className="text-xs text-gray-500 mt-1">Dostupnost</p>
-            </div>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-0 sm:gap-8 mt-8 pt-6 border-t border-gray-100">
+            {STATS.map(({ value, label }, i) => (
+              <React.Fragment key={label}>
+                {i > 0 && (
+                  <>
+                    <div className="block sm:hidden w-3/4 h-px bg-gray-100 my-4" />
+                    <div className="hidden sm:block w-px h-10 bg-gray-200" />
+                  </>
+                )}
+                <div className="text-center py-1">
+                  <p className="text-2xl font-bold text-purple-600">{value}</p>
+                  <p className="text-xs text-gray-500 mt-1">{label}</p>
+                </div>
+              </React.Fragment>
+            ))}
           </div>
         </div>
 
-        {/* ── Team Section ── */}
+        {/* Team */}
         <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 mb-6">
           <h2 className="text-xl font-semibold text-gray-900 mb-1">Naš Tim</h2>
           <p className="text-sm text-gray-400 mb-6">
             Ljudi koji stoje iza SpendWise-a
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {TEAM.map((member) => (
               <div
                 key={member.name}
                 className="flex flex-col items-center p-6 rounded-xl border border-gray-100 hover:border-purple-200 hover:shadow-sm transition-all"
               >
                 <div
-                  className={`w-16 h-16 ${member.bg} rounded-full flex items-center justify-center text-3xl mb-3`}
+                  className={`w-16 h-16 ${member.bg} rounded-full flex items-center justify-center mb-3`}
                 >
-                  {member.emoji}
+                  {/* Twemoji — Apple/Twitter stil emoji */}
+                  <Twemoji emoji={member.emoji} size={36} />
                 </div>
-                <p className="font-semibold text-gray-900 text-sm">
+                <p className="font-semibold text-gray-900 text-sm text-center">
                   {member.name}
                 </p>
                 <span
@@ -127,7 +164,7 @@ const About = () => {
           </div>
         </div>
 
-        {/* ── Contact Section ── */}
+        {/* Contact */}
         <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
           <h2 className="text-xl font-semibold text-gray-900 mb-1">
             Kontaktiraj Nas
@@ -136,7 +173,6 @@ const About = () => {
             Imaš pitanje ili prijedlog? Javi nam se!
           </p>
 
-          {/* Name */}
           <div className="mb-4">
             <label className="text-sm font-medium text-slate-700 block mb-1.5">
               Ime i Prezime
@@ -153,7 +189,6 @@ const About = () => {
             </div>
           </div>
 
-          {/* Email */}
           <div className="mb-4">
             <label className="text-sm font-medium text-slate-700 block mb-1.5">
               Email Adresa
@@ -170,7 +205,6 @@ const About = () => {
             </div>
           </div>
 
-          {/* Message */}
           <div className="mb-6">
             <label className="text-sm font-medium text-slate-700 block mb-1.5">
               Poruka
@@ -192,7 +226,7 @@ const About = () => {
             disabled={loading}
             className="w-full bg-primary text-white text-sm font-medium py-3 rounded-lg hover:bg-purple-700 active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {loading ? "Šaljem..." : "✉️ Pošalji Poruku"}
+            {loading ? "Šaljem..." : "Pošalji Poruku"}
           </button>
         </div>
       </div>

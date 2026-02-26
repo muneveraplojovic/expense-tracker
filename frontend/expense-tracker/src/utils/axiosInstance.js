@@ -1,49 +1,52 @@
-import axios from "axios"
-import { BASE_URL } from "./apiPath.js"
+import axios from "axios";
+import { BASE_URL } from "./apiPath.js";
 
 const axiosInstance = axios.create({
-    baseURL: BASE_URL,
-    timeout: 10000,
-    headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-    }
-})
+  baseURL: BASE_URL,
+  timeout: 10000,
+  headers: {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  },
+});
 
 axiosInstance.interceptors.request.use(
-    (config) => {
-        const accessToken = localStorage.getItem("token");
-        if (accessToken) {
-            config.headers.Authorization = `Bearer ${accessToken}`;
-        }
-        return config;
-    }, (error) => {
-        return Promise.reject(error)
+  (config) => {
+    const accessToken = localStorage.getItem("token");
+    if (accessToken) {
+      config.headers.Authorization = `Bearer ${accessToken}`;
     }
-)
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  },
+);
 
-// Response Interseptors
+// Response Interceptors
 axiosInstance.interceptors.response.use(
-    (response) => {
-        return response;
-    }, (error) => {
-        //Handle common errors globally
-        if (error.response) {
-            if (error.response.status === 401) {
-                // Redirect to login page
-                window.location.href = "/login";
-            } else if (error.response.status === 500) {
-                console.error("Server Error. Please try again later")
-            }
-        } else if (error.code === "ECONNABORTED") {
-            console.error("Request Timeout. Please try agian later")
+  (response) => {
+    return response;
+  },
+  (error) => {
+    if (error.response) {
+      if (error.response.status === 401) {
+        // Ne redirectuj ako si već na auth stranicama
+        const publicPaths = ["/login", "/signUp"];
+        if (!publicPaths.includes(window.location.pathname)) {
+          window.location.href = "/login";
         }
-        return Promise.reject(error);
+      } else if (error.response.status === 500) {
+        console.error("Server Error. Please try again later");
+      }
+    } else if (error.code === "ECONNABORTED") {
+      console.error("Request Timeout. Please try again later");
     }
-)
+    return Promise.reject(error);
+  },
+);
 
 export default axiosInstance;
-
 
 // Axios is a popular JavaScript library used to make HTTP requests (like GET, POST, PUT, DELETE) from the browser or Node.js applications, providing an easy way to communicate with APIs and web servers using Promises. It simplifies handling asynchronous requests, data transformation, error management, and supports features like automatic JSON parsing and interceptors for modifying requests or responses.
 

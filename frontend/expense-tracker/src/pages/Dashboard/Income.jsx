@@ -27,7 +27,6 @@ const Income = () => {
   const [openAddIncomeModal, setOpenAddIncomeModal] = useState(false);
   const [selectedIncome, setSelectedIncome] = useState(null);
   const [showReport, setShowReport] = useState(false);
-
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [timeRange, setTimeRange] = useState("30");
 
@@ -39,10 +38,9 @@ const Income = () => {
         `${API_PATH.INCOME.GET_ALL_INCOME}`,
       );
       if (response.data) {
-        const sortedData = response.data.sort(
-          (a, b) => new Date(b.date) - new Date(a.date),
+        setIncomeData(
+          response.data.sort((a, b) => new Date(b.date) - new Date(a.date)),
         );
-        setIncomeData(sortedData);
       }
     } catch (error) {
       console.error(error);
@@ -65,7 +63,6 @@ const Income = () => {
             `/${selectedIncome._id}`,
           { source, amount, date, icon },
         );
-
         toast.success(
           <div className="flex items-center gap-2">
             <span>Income updated successfully!</span>
@@ -83,7 +80,6 @@ const Income = () => {
           date,
           icon,
         });
-
         toast.success(
           <div className="flex items-center gap-2">
             <span>Income added successfully</span>
@@ -105,9 +101,7 @@ const Income = () => {
 
   const handleEditOpen = (incomeItem) => {
     const createdAt = new Date(incomeItem.createdAt || incomeItem.date);
-    const now = new Date();
-    const differenceInHours = (now - createdAt) / (1000 * 60 * 60);
-
+    const differenceInHours = (new Date() - createdAt) / (1000 * 60 * 60);
     if (differenceInHours > 24) {
       toast.error(
         <div className="flex items-center gap-2">
@@ -116,11 +110,6 @@ const Income = () => {
             src="https://em-content.zobj.net/source/apple/391/hourglass-not-done_23f3.png"
             alt="Time"
             className="w-5 h-5"
-          />
-          <img
-            src="https://em-content.zobj.net/source/apple/391/cross-mark_274c.png"
-            alt="X"
-            className="w-4 h-4"
           />
         </div>,
         { duration: 4000 },
@@ -135,7 +124,6 @@ const Income = () => {
     try {
       await axiosInstance.delete(API_PATH.INCOME.DELETE_INCOME(id));
       setOpenDeleteAlert({ show: false, data: null });
-
       toast.success(
         <div className="flex items-center gap-2">
           <span>Income deleted</span>
@@ -180,12 +168,10 @@ const Income = () => {
     "All",
     ...new Set(incomeData.map((item) => item.source)),
   ];
-
   const filteredByCategory =
     categoryFilter === "All"
       ? incomeData
       : incomeData.filter((item) => item.source === categoryFilter);
-
   const finalFilteredData =
     timeRange === "All"
       ? filteredByCategory
@@ -194,8 +180,8 @@ const Income = () => {
   return (
     <DashboardLayout activeMenu="Income">
       <div className="my-5 mx-auto">
-        {/* Header - naslov + report + currency selector (w-fit, ne puna širina) */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        {/* Header */}
+        <div className="flex flex-col items-center gap-3 mb-6 md:flex-row md:justify-between md:items-center">
           <div className="flex items-center gap-2">
             <h2 className="text-2xl font-semibold text-gray-800">Income</h2>
             <button
@@ -205,8 +191,8 @@ const Income = () => {
               <LuFileText className="text-primary" /> Report
             </button>
           </div>
-          {/* w-fit sprečava da se CurrencySelector rasteže preko cele širine */}
-          <div className="w-fit">
+          {/* Centrirano na mobile, desno na desktop */}
+          <div className="w-full flex justify-center md:w-auto md:justify-end">
             <CurrencySelector />
           </div>
         </div>
@@ -217,14 +203,11 @@ const Income = () => {
             <button
               key={cat}
               onClick={() => setCategoryFilter(cat)}
-              className={`
-                px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2
-                ${
-                  categoryFilter === cat
-                    ? "bg-primary text-white shadow-md shadow-purple-200"
-                    : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 hover:border-gray-300"
-                }
-              `}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2 ${
+                categoryFilter === cat
+                  ? "bg-primary text-white shadow-md shadow-purple-200"
+                  : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 hover:border-gray-300"
+              }`}
             >
               {cat}
             </button>
@@ -233,7 +216,6 @@ const Income = () => {
 
         <div className="grid grid-cols-1 gap-6">
           <div className="flex flex-col gap-6 items-center md:items-stretch">
-            {" "}
             <IncomeOverview
               transactions={finalFilteredData}
               onAddIncome={() => {
@@ -241,13 +223,17 @@ const Income = () => {
                 setOpenAddIncomeModal(true);
               }}
             />
-            {/* Transaction History naslov + FilterTabs ispod */}
-            <div className="flex flex-col items-center gap-2 mt-2">
+
+            {/* Transaction History i FilterTabs */}
+            <div className="relative flex flex-col md:flex-row items-center justify-center mt-2 mb-6 w-full">
               <h3 className="text-lg font-medium text-gray-800">
                 Transaction History
               </h3>
-              <FilterTabs activeTab={timeRange} onTabChange={setTimeRange} />
+              <div className="md:absolute md:right-0 mt-3 md:mt-0">
+                <FilterTabs activeTab={timeRange} onTabChange={setTimeRange} />
+              </div>
             </div>
+
             {finalFilteredData.length > 0 ? (
               <IncomeList
                 transactions={finalFilteredData}

@@ -2,6 +2,7 @@ const Income = require("../models/Income.js");
 const Expense = require("../models/Expense.js");
 const xlsx = require("xlsx");
 const { isValidObjectId, Types } = require("mongoose");
+const Announcement = require("../models/Announcement.js"); // ← DODATO
 
 // Dashboard Data
 exports.getDashboardData = async (req, res) => {
@@ -47,18 +48,15 @@ exports.getDashboardData = async (req, res) => {
     // Fetch last 5 transactions income + expense
     const lastTransactions = [
       ...(await Income.find({ userId }).sort({ date: -1 }).limit(5)).map(
-        (txn) => ({
-          ...txn.toObject(),
-          type: "income",
-        })
+        (txn) => ({ ...txn.toObject(), type: "income" })
       ),
       ...(await Expense.find({ userId }).sort({ date: -1 }).limit(5)).map(
-        (txn) => ({
-          ...txn.toObject(),
-          type: "expense",
-        })
+        (txn) => ({ ...txn.toObject(), type: "expense" })
       ),
-    ].sort((a, b) => b.date - a.date); // sort latest first
+    ].sort((a, b) => b.date - a.date);
+
+    // ← DODATO: Aktivno obavještenje za baner
+    const activeAnn = await Announcement.findOne({ isActive: true }).sort({ createdAt: -1 });
 
     // final response
     res.json({
@@ -75,22 +73,21 @@ exports.getDashboardData = async (req, res) => {
         transaction: last60DaysIncomeTransactions,
       },
       recentTransactions: lastTransactions,
+      activeAnnouncement: activeAnn || null, // ← DODATO
     });
   } catch (err) {
     res.status(500).json({ message: "Server Error", error: err.message });
   }
 };
 
-// NOVO: Download kombinovanog Financial Report-a (Income + Expense)
+// Download kombinovanog Financial Report-a (Income + Expense)
 exports.downloadFinancialReport = async (req, res) => {
   const userId = req.user.id;
 
   try {
-    // Preuzmi sve Income i Expense podatke
     const incomeData = await Income.find({ userId }).sort({ date: -1 });
     const expenseData = await Expense.find({ userId }).sort({ date: -1 });
 
-    // Pripremi Income sheet podatke
     const incomeSheetData = incomeData.map((item) => ({
       Type: "Income",
       Source: item.source || "-",
@@ -99,7 +96,6 @@ exports.downloadFinancialReport = async (req, res) => {
       Date: new Date(item.date).toLocaleDateString(),
     }));
 
-    // Pripremi Expense sheet podatke
     const expenseSheetData = expenseData.map((item) => ({
       Type: "Expense",
       Source: "-",
@@ -108,19 +104,15 @@ exports.downloadFinancialReport = async (req, res) => {
       Date: new Date(item.date).toLocaleDateString(),
     }));
 
-    // Kombinovani podaci za "All Transactions" sheet
     const allTransactions = [...incomeSheetData, ...expenseSheetData].sort(
       (a, b) => new Date(b.Date) - new Date(a.Date)
     );
 
-    // Kreiraj Workbook
     const wb = xlsx.utils.book_new();
 
-    // Sheet 1: All Transactions
     const wsAll = xlsx.utils.json_to_sheet(allTransactions);
     xlsx.utils.book_append_sheet(wb, wsAll, "All Transactions");
 
-    // Sheet 2: Income Only
     const wsIncome = xlsx.utils.json_to_sheet(
       incomeData.map((item) => ({
         Source: item.source,
@@ -130,7 +122,6 @@ exports.downloadFinancialReport = async (req, res) => {
     );
     xlsx.utils.book_append_sheet(wb, wsIncome, "Income");
 
-    // Sheet 3: Expense Only
     const wsExpense = xlsx.utils.json_to_sheet(
       expenseData.map((item) => ({
         Category: item.category,
@@ -140,36 +131,25 @@ exports.downloadFinancialReport = async (req, res) => {
     );
     xlsx.utils.book_append_sheet(wb, wsExpense, "Expense");
 
-    // Sheet 4: Summary
     const totalIncome = incomeData.reduce((sum, item) => sum + item.amount, 0);
-    const totalExpense = expenseData.reduce(
-      (sum, item) => sum + item.amount,
-      0
-    );
+    const totalExpense = expenseData.reduce((sum, item) => sum + item.amount, 0);
     const balance = totalIncome - totalExpense;
 
     const summaryData = [
       { Metric: "Total Income", Value: totalIncome },
       { Metric: "Total Expense", Value: totalExpense },
       { Metric: "Net Balance", Value: balance },
-      {
-        Metric: "Total Transactions",
-        Value: incomeData.length + expenseData.length,
-      },
+      { Metric: "Total Transactions", Value: incomeData.length + expenseData.length },
     ];
 
     const wsSummary = xlsx.utils.json_to_sheet(summaryData);
     xlsx.utils.book_append_sheet(wb, wsSummary, "Summary");
 
-    // Generiši fajl i pošalji ga
     const fileName = `financial_report_${Date.now()}.xlsx`;
     xlsx.writeFile(wb, fileName);
 
     res.download(fileName, (err) => {
-      if (err) {
-        console.error("Download error:", err);
-      }
-      // Obriši fajl nakon download-a
+      if (err) console.error("Download error:", err);
       const fs = require("fs");
       fs.unlinkSync(fileName);
     });
