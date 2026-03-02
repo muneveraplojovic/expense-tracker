@@ -17,7 +17,7 @@ const partnerRoutes = require("./routes/partnerRoutes.js"); // ← DODAJ
 // Middleware to handle CORS
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "*",
+    origin: "*",
     // This line tells your server who is allowed to make requests to it (like sending or getting data).
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
     allowedHeaders: ["Content-type", "Authorization"],
